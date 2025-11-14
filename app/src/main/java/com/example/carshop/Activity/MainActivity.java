@@ -10,7 +10,10 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import com.example.carshop.Adapter.CarsAdapter;
 import com.example.carshop.Adapter.CategoryAdapter;
 import com.example.carshop.Domain.CarDomain;
+import com.example.carshop.Domain.CartItem;
+import com.example.carshop.Domain.CartManager;
 import com.example.carshop.Domain.CategoryDomain;
+import com.example.carshop.R;
 import com.example.carshop.databinding.ActivityMainBinding;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
@@ -33,11 +36,34 @@ public class MainActivity extends BaseActivity {
         initCategoryList();
         initPopularList();
         bottomNavigation();
+        updateCartIcon();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        updateCartIcon();
     }
 
     private void bottomNavigation() {
         binding.profileBtn.setOnClickListener(v -> startActivity(new Intent(MainActivity.this, ProfileActivity.class)));
         binding.cartBtn.setOnClickListener(v -> startActivity(new Intent(MainActivity.this, CartActivity.class)));
+    }
+
+    private void updateCartIcon() {
+        binding.cartIcon.setImageResource(R.drawable.btn_3);
+        CartManager cartManager = CartManager.getInstance();
+        ArrayList<CartItem> items = cartManager.getCartItems();
+        int totalCount = 0;
+        for (CartItem item : items) {
+            totalCount += item.getQuantity();
+        }
+        if (totalCount > 0) {
+            binding.cartBadge.setVisibility(View.VISIBLE);
+            binding.cartBadge.setText(String.valueOf(totalCount));
+        } else {
+            binding.cartBadge.setVisibility(View.GONE);
+        }
     }
 
     private void initPopularList() {

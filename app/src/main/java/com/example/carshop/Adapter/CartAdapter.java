@@ -20,18 +20,18 @@ import java.util.Locale;
 public class CartAdapter extends RecyclerView.Adapter<CartAdapter.ViewHolder> {
     ArrayList<CartItem> items;
     Context context;
-    private OnQuantityChangeListener quantityChangeListener;
+    private OnCartChangeListener cartChangeListener;
 
-    public interface OnQuantityChangeListener {
-        void onQuantityChanged();
+    public interface OnCartChangeListener {
+        void onCartChanged();
     }
 
     public CartAdapter(ArrayList<CartItem> items) {
         this.items = items;
     }
 
-    public void setOnQuantityChangeListener(OnQuantityChangeListener listener) {
-        this.quantityChangeListener = listener;
+    public void setOnCartChangeListener(OnCartChangeListener listener) {
+        this.cartChangeListener = listener;
     }
 
     @NonNull
@@ -58,8 +58,8 @@ public class CartAdapter extends RecyclerView.Adapter<CartAdapter.ViewHolder> {
             int currentQuantity = item.getQuantity();
             item.setQuantity(currentQuantity + 1);
             holder.binding.quantityTxt.setText(String.valueOf(item.getQuantity()));
-            if (quantityChangeListener != null) {
-                quantityChangeListener.onQuantityChanged();
+            if (cartChangeListener != null) {
+                cartChangeListener.onCartChanged();
             }
         });
 
@@ -68,8 +68,19 @@ public class CartAdapter extends RecyclerView.Adapter<CartAdapter.ViewHolder> {
             if (currentQuantity > 1) {
                 item.setQuantity(currentQuantity - 1);
                 holder.binding.quantityTxt.setText(String.valueOf(item.getQuantity()));
-                if (quantityChangeListener != null) {
-                    quantityChangeListener.onQuantityChanged();
+                if (cartChangeListener != null) {
+                    cartChangeListener.onCartChanged();
+                }
+            }
+        });
+
+        holder.binding.deleteBtn.setOnClickListener(v -> {
+            int currentPosition = holder.getBindingAdapterPosition();
+            if (currentPosition != RecyclerView.NO_POSITION) {
+                items.remove(currentPosition);
+                notifyItemRemoved(currentPosition);
+                if (cartChangeListener != null) {
+                    cartChangeListener.onCartChanged();
                 }
             }
         });

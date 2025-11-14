@@ -16,6 +16,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.carshop.Adapter.CartAdapter;
 import com.example.carshop.Domain.CartItem;
 import com.example.carshop.Domain.CarDomain;
+import com.example.carshop.Domain.CartManager;
 import com.example.carshop.R;
 
 import java.text.NumberFormat;
@@ -29,6 +30,7 @@ public class CartActivity extends BaseActivity {
     private android.widget.Button checkoutBtn;
     private CartAdapter cartAdapter;
     private ArrayList<CartItem> cartItems;
+    private CartManager cartManager;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -52,7 +54,9 @@ public class CartActivity extends BaseActivity {
     private void handleIntentCar() {
         CarDomain carToAdd = (CarDomain) getIntent().getSerializableExtra("carToAdd");
         if (carToAdd != null) {
-            addToCart(carToAdd);
+            cartManager.addToCart(carToAdd);
+            cartAdapter.notifyDataSetChanged();
+            calculateCart();
         }
     }
 
@@ -67,15 +71,12 @@ public class CartActivity extends BaseActivity {
     }
 
     private void initList() {
-        cartItems = new ArrayList<>();
-        
-        // Sample cart items for testing - you can replace this with actual cart data
-        // For now, creating empty cart to demonstrate functionality
-        // You can add items here or load from SharedPreferences/Database
-        
+        cartManager = CartManager.getInstance();
+        cartItems = cartManager.getCartItems();
+
         cartAdapter = new CartAdapter(cartItems);
-        cartAdapter.setOnQuantityChangeListener(this::calculateCart);
-        
+        cartAdapter.setOnCartChangeListener(this::calculateCart);
+
         cartView.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.VERTICAL, false));
         cartView.setAdapter(cartAdapter);
         
@@ -93,6 +94,9 @@ public class CartActivity extends BaseActivity {
             } else {
                 // Show successful payment message
                 Toast.makeText(this, "Payment Successful! Thank you for your purchase.", Toast.LENGTH_LONG).show();
+                cartManager.clear();
+                cartAdapter.notifyDataSetChanged();
+                calculateCart();
             }
         });
     }
@@ -121,19 +125,7 @@ public class CartActivity extends BaseActivity {
         }
     }
 
-    // Method to add items to cart (can be called from other activities)
-    public void addToCart(CarDomain car) {
-        // Check if item already exists in cart
-        for (CartItem item : cartItems) {
-            if (item.getCar().getTitle().equals(car.getTitle())) {
-                item.setQuantity(item.getQuantity() + 1);
-                cartAdapter.notifyDataSetChanged();
-                calculateCart();
-                return;
-            }
-        }
-        // Add new item to cart
-        cartItems.add(new CartItem(car, 1));
+    public void refreshCart() {
         cartAdapter.notifyDataSetChanged();
         calculateCart();
     }

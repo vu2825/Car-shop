@@ -1,0 +1,92 @@
+package com.example.carshop.Adapter;
+
+import android.content.Context;
+import android.view.LayoutInflater;
+import android.view.ViewGroup;
+
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.bumptech.glide.Glide;
+import com.bumptech.glide.load.resource.bitmap.CenterCrop;
+import com.bumptech.glide.request.RequestOptions;
+import com.example.carshop.Domain.CartItem;
+import com.example.carshop.databinding.ViewholderCartBinding;
+
+import java.text.NumberFormat;
+import java.util.ArrayList;
+import java.util.Locale;
+
+public class CartAdapter extends RecyclerView.Adapter<CartAdapter.ViewHolder> {
+    ArrayList<CartItem> items;
+    Context context;
+    private OnQuantityChangeListener quantityChangeListener;
+
+    public interface OnQuantityChangeListener {
+        void onQuantityChanged();
+    }
+
+    public CartAdapter(ArrayList<CartItem> items) {
+        this.items = items;
+    }
+
+    public void setOnQuantityChangeListener(OnQuantityChangeListener listener) {
+        this.quantityChangeListener = listener;
+    }
+
+    @NonNull
+    @Override
+    public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        context = parent.getContext();
+        ViewholderCartBinding binding = ViewholderCartBinding.inflate(LayoutInflater.from(context), parent, false);
+        return new ViewHolder(binding);
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
+        CartItem item = items.get(position);
+        holder.binding.titleTxt.setText(item.getCar().getTitle());
+        holder.binding.priceTxt.setText("$" + NumberFormat.getNumberInstance(Locale.US).format(item.getCar().getPrice()));
+        holder.binding.quantityTxt.setText(String.valueOf(item.getQuantity()));
+
+        Glide.with(context)
+                .load(item.getCar().getPicUrl())
+                .apply(new RequestOptions().transform(new CenterCrop()))
+                .into(holder.binding.pic);
+
+        holder.binding.plusBtn.setOnClickListener(v -> {
+            int currentQuantity = item.getQuantity();
+            item.setQuantity(currentQuantity + 1);
+            holder.binding.quantityTxt.setText(String.valueOf(item.getQuantity()));
+            if (quantityChangeListener != null) {
+                quantityChangeListener.onQuantityChanged();
+            }
+        });
+
+        holder.binding.minusBtn.setOnClickListener(v -> {
+            int currentQuantity = item.getQuantity();
+            if (currentQuantity > 1) {
+                item.setQuantity(currentQuantity - 1);
+                holder.binding.quantityTxt.setText(String.valueOf(item.getQuantity()));
+                if (quantityChangeListener != null) {
+                    quantityChangeListener.onQuantityChanged();
+                }
+            }
+        });
+    }
+
+    @Override
+    public int getItemCount() {
+        return items.size();
+    }
+
+    public static class ViewHolder extends RecyclerView.ViewHolder {
+        ViewholderCartBinding binding;
+
+        public ViewHolder(ViewholderCartBinding binding) {
+            super(binding.getRoot());
+            this.binding = binding;
+        }
+    }
+}
+

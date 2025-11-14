@@ -1,5 +1,6 @@
 package com.example.carshop.Activity;
 
+import android.content.Intent;
 import android.os.Bundle;
 
 import androidx.activity.EdgeToEdge;
@@ -44,6 +45,13 @@ public class DetailActivity extends BaseActivity {
         Glide.with(DetailActivity.this)
                 .load(object.getPicUrl())
                 .into(binding.pic);
+
+        // Buy Now button click listener
+        binding.addToCartBtn.setOnClickListener(v -> {
+            Intent intent = new Intent(DetailActivity.this, CartActivity.class);
+            intent.putExtra("carToAdd", object);
+            startActivity(intent);
+        });
     }
 
     private void getIntentExtra() {

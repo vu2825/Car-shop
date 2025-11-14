@@ -37,6 +37,7 @@ public class MainActivity extends BaseActivity {
 
     private void bottomNavigation() {
         binding.profileBtn.setOnClickListener(v -> startActivity(new Intent(MainActivity.this, ProfileActivity.class)));
+        binding.cartBtn.setOnClickListener(v -> startActivity(new Intent(MainActivity.this, CartActivity.class)));
     }
 
     private void initPopularList() {

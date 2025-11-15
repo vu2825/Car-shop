@@ -2,6 +2,7 @@ package com.example.carshop.Activity;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -11,6 +12,8 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.bumptech.glide.Glide;
 import com.example.carshop.Domain.CarDomain;
+import com.example.carshop.Domain.FavoritesManager;
+import com.example.carshop.Domain.CartManager;
 import com.example.carshop.R;
 import com.example.carshop.databinding.ActivityDetailBinding;
 
@@ -20,6 +23,7 @@ import java.util.Locale;
 public class DetailActivity extends BaseActivity {
     ActivityDetailBinding binding;
     CarDomain object;
+    private FavoritesManager favoritesManager;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -29,9 +33,18 @@ public class DetailActivity extends BaseActivity {
 
         getIntentExtra();
         setVariable();
+        setupBottomNavigation();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        updateBottomNavigationBadges();
     }
 
     private void setVariable() {
+        favoritesManager = FavoritesManager.getInstance();
+
         binding.backBtn.setOnClickListener(v -> finish());
 
         binding.titleTxt.setText(object.getTitle());
@@ -52,6 +65,72 @@ public class DetailActivity extends BaseActivity {
             intent.putExtra("carToAdd", object);
             startActivity(intent);
         });
+
+        // Favorite icon click listener
+        binding.imageView7.setOnClickListener(v -> {
+            if (object != null) {
+                if (favoritesManager.isFavorite(object)) {
+                    favoritesManager.removeFromFavorites(object);
+                } else {
+                    favoritesManager.addToFavorites(object);
+                }
+                // Update bottom navigation badge to reflect changes
+                updateBottomNavigationBadges();
+            }
+        });
+    }
+
+    private void setupBottomNavigation() {
+        findViewById(R.id.homeBtn).setOnClickListener(v -> {
+            Intent intent = new Intent(DetailActivity.this, MainActivity.class);
+            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(intent);
+            finish();
+        });
+
+        findViewById(R.id.favoritesBtn).setOnClickListener(v -> {
+            Intent intent = new Intent(DetailActivity.this, FavoritesActivity.class);
+            startActivity(intent);
+        });
+
+        findViewById(R.id.cartBtn).setOnClickListener(v -> {
+            Intent intent = new Intent(DetailActivity.this, CartActivity.class);
+            startActivity(intent);
+        });
+
+        findViewById(R.id.profileBtn).setOnClickListener(v -> {
+            Intent intent = new Intent(DetailActivity.this, ProfileActivity.class);
+            startActivity(intent);
+        });
+
+        updateBottomNavigationBadges();
+    }
+
+    private void updateBottomNavigationBadges() {
+        FavoritesManager favoritesManager = FavoritesManager.getInstance();
+        CartManager cartManager = CartManager.getInstance();
+
+        TextView favoritesBadge = findViewById(R.id.favoritesBadge);
+        TextView cartBadge = findViewById(R.id.cartBadge);
+
+        int favoritesCount = favoritesManager.getCount();
+        if (favoritesCount > 0) {
+            favoritesBadge.setVisibility(android.view.View.VISIBLE);
+            favoritesBadge.setText(String.valueOf(favoritesCount));
+        } else {
+            favoritesBadge.setVisibility(android.view.View.GONE);
+        }
+
+        int cartCount = 0;
+        for (com.example.carshop.Domain.CartItem item : cartManager.getCartItems()) {
+            cartCount += item.getQuantity();
+        }
+        if (cartCount > 0) {
+            cartBadge.setVisibility(android.view.View.VISIBLE);
+            cartBadge.setText(String.valueOf(cartCount));
+        } else {
+            cartBadge.setVisibility(android.view.View.GONE);
+        }
     }
 
     private void getIntentExtra() {

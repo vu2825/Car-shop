@@ -13,6 +13,7 @@ import com.example.carshop.Domain.CarDomain;
 import com.example.carshop.Domain.CartItem;
 import com.example.carshop.Domain.CartManager;
 import com.example.carshop.Domain.CategoryDomain;
+import com.example.carshop.Domain.FavoritesManager;
 import com.example.carshop.R;
 import com.example.carshop.databinding.ActivityMainBinding;
 import com.google.firebase.database.DataSnapshot;
@@ -37,17 +38,38 @@ public class MainActivity extends BaseActivity {
         initPopularList();
         bottomNavigation();
         updateCartIcon();
+        updateFavoritesIcon();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
         updateCartIcon();
+        updateFavoritesIcon();
     }
 
     private void bottomNavigation() {
+        // Home button (btn_1) - already on main page, do nothing
+        binding.homeBtn.setOnClickListener(v -> {
+            // Already on main page
+        });
+        
+        // Favorites button (btn_2)
+        binding.favoritesBtn.setOnClickListener(v -> startActivity(new Intent(MainActivity.this, FavoritesActivity.class)));
+        
         binding.profileBtn.setOnClickListener(v -> startActivity(new Intent(MainActivity.this, ProfileActivity.class)));
         binding.cartBtn.setOnClickListener(v -> startActivity(new Intent(MainActivity.this, CartActivity.class)));
+    }
+    
+    private void updateFavoritesIcon() {
+        FavoritesManager favoritesManager = FavoritesManager.getInstance();
+        int count = favoritesManager.getCount();
+        if (count > 0) {
+            binding.favoritesBadge.setVisibility(View.VISIBLE);
+            binding.favoritesBadge.setText(String.valueOf(count));
+        } else {
+            binding.favoritesBadge.setVisibility(View.GONE);
+        }
     }
 
     private void updateCartIcon() {

@@ -14,9 +14,12 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.carshop.Adapter.CartAdapter;
+import android.content.Intent;
+
 import com.example.carshop.Domain.CartItem;
 import com.example.carshop.Domain.CarDomain;
 import com.example.carshop.Domain.CartManager;
+import com.example.carshop.Domain.FavoritesManager;
 import com.example.carshop.R;
 
 import java.text.NumberFormat;
@@ -46,9 +49,16 @@ public class CartActivity extends BaseActivity {
         initView();
         initList();
         setVariable();
+        setupBottomNavigation();
         
         // Check if a car was passed from DetailActivity
         handleIntentCar();
+    }
+    
+    @Override
+    protected void onResume() {
+        super.onResume();
+        updateBottomNavigationBadges();
     }
     
     private void handleIntentCar() {
@@ -128,5 +138,57 @@ public class CartActivity extends BaseActivity {
     public void refreshCart() {
         cartAdapter.notifyDataSetChanged();
         calculateCart();
+    }
+    
+    private void setupBottomNavigation() {
+        findViewById(R.id.homeBtn).setOnClickListener(v -> {
+            Intent intent = new Intent(CartActivity.this, MainActivity.class);
+            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(intent);
+            finish();
+        });
+        
+        findViewById(R.id.favoritesBtn).setOnClickListener(v -> {
+            Intent intent = new Intent(CartActivity.this, FavoritesActivity.class);
+            startActivity(intent);
+        });
+        
+        findViewById(R.id.cartBtn).setOnClickListener(v -> {
+            // Already on cart page
+        });
+        
+        findViewById(R.id.profileBtn).setOnClickListener(v -> {
+            Intent intent = new Intent(CartActivity.this, ProfileActivity.class);
+            startActivity(intent);
+        });
+        
+        updateBottomNavigationBadges();
+    }
+    
+    private void updateBottomNavigationBadges() {
+        FavoritesManager favoritesManager = FavoritesManager.getInstance();
+        CartManager cartManager = CartManager.getInstance();
+        
+        TextView favoritesBadge = findViewById(R.id.favoritesBadge);
+        TextView cartBadge = findViewById(R.id.cartBadge);
+        
+        int favoritesCount = favoritesManager.getCount();
+        if (favoritesCount > 0) {
+            favoritesBadge.setVisibility(View.VISIBLE);
+            favoritesBadge.setText(String.valueOf(favoritesCount));
+        } else {
+            favoritesBadge.setVisibility(View.GONE);
+        }
+        
+        int cartCount = 0;
+        for (CartItem item : cartManager.getCartItems()) {
+            cartCount += item.getQuantity();
+        }
+        if (cartCount > 0) {
+            cartBadge.setVisibility(View.VISIBLE);
+            cartBadge.setText(String.valueOf(cartCount));
+        } else {
+            cartBadge.setVisibility(View.GONE);
+        }
     }
 }

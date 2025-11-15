@@ -21,6 +21,9 @@
             android:name=".Activity.DetailActivity"
             android:exported="false" />
         <activity
+            android:name=".Activity.FavoritesActivity"
+            android:exported="false" />
+        <activity
             android:name=".Activity.BaseActivity"
             android:exported="false" />
         <activity

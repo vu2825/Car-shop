@@ -133,6 +133,9 @@ public class CartActivity extends BaseActivity {
             emptyTxt.setVisibility(View.GONE);
             cartView.setVisibility(View.VISIBLE);
         }
+        
+        // Update bottom navigation badge immediately
+        updateBottomNavigationBadges();
     }
 
     public void refreshCart() {

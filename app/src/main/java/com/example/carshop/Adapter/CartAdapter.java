@@ -58,6 +58,7 @@ public class CartAdapter extends RecyclerView.Adapter<CartAdapter.ViewHolder> {
             int currentQuantity = item.getQuantity();
             item.setQuantity(currentQuantity + 1);
             holder.binding.quantityTxt.setText(String.valueOf(item.getQuantity()));
+            notifyItemChanged(holder.getBindingAdapterPosition());
             if (cartChangeListener != null) {
                 cartChangeListener.onCartChanged();
             }
@@ -68,6 +69,7 @@ public class CartAdapter extends RecyclerView.Adapter<CartAdapter.ViewHolder> {
             if (currentQuantity > 1) {
                 item.setQuantity(currentQuantity - 1);
                 holder.binding.quantityTxt.setText(String.valueOf(item.getQuantity()));
+                notifyItemChanged(holder.getBindingAdapterPosition());
                 if (cartChangeListener != null) {
                     cartChangeListener.onCartChanged();
                 }

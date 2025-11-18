@@ -1,4 +1,7 @@
-package com.example.carshop.Domain;
+package com.example.carshop.Manager;
+
+import com.example.carshop.Domain.CarDomain;
+import com.example.carshop.Domain.CartDomain;
 
 import java.util.ArrayList;
 /**
@@ -7,7 +10,7 @@ import java.util.ArrayList;
 public class CartManager {
 
     private static CartManager instance;
-    private final ArrayList<CartItem> cartItems = new ArrayList<>();
+    private final ArrayList<CartDomain> cartDomains = new ArrayList<>();
 
     private CartManager() {
     }
@@ -19,39 +22,39 @@ public class CartManager {
         return instance;
     }
 
-    public ArrayList<CartItem> getCartItems() {
-        return cartItems;
+    public ArrayList<CartDomain> getCartItems() {
+        return cartDomains;
     }
 
     public void addToCart(CarDomain car) {
         if (car == null) return;
 
-        for (CartItem item : cartItems) {
+        for (CartDomain item : cartDomains) {
             if (item.getCar() != null && item.getCar().getTitle().equals(car.getTitle())) {
                 item.setQuantity(item.getQuantity() + 1);
                 return;
             }
         }
-        cartItems.add(new CartItem(car, 1));
+        cartDomains.add(new CartDomain(car, 1));
     }
 
     public void removeFromCart(CarDomain car) {
         if (car == null) return;
-        for (int i = 0; i < cartItems.size(); i++) {
-            CarDomain current = cartItems.get(i).getCar();
+        for (int i = 0; i < cartDomains.size(); i++) {
+            CarDomain current = cartDomains.get(i).getCar();
             if (current != null && current.getTitle().equals(car.getTitle())) {
-                cartItems.remove(i);
+                cartDomains.remove(i);
                 return;
             }
         }
     }
 
     public void clear() {
-        cartItems.clear();
+        cartDomains.clear();
     }
 
     public boolean isEmpty() {
-        return cartItems.isEmpty();
+        return cartDomains.isEmpty();
     }
 }
 

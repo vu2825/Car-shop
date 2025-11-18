@@ -12,9 +12,8 @@ import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.resource.bitmap.CenterCrop;
 import com.bumptech.glide.request.RequestOptions;
 import com.example.carshop.Activity.DetailActivity;
-import com.example.carshop.Activity.FavoritesActivity;
 import com.example.carshop.Domain.CarDomain;
-import com.example.carshop.Domain.FavoritesManager;
+import com.example.carshop.Manager.FavoritesManager;
 import com.example.carshop.databinding.ViewholderCarsBinding;
 
 import java.util.ArrayList;

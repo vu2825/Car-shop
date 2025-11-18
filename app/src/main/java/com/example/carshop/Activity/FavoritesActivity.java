@@ -15,9 +15,9 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.carshop.Adapter.FavoritesAdapter;
 import com.example.carshop.Domain.CarDomain;
-import com.example.carshop.Domain.FavoritesManager;
-import com.example.carshop.Domain.CartManager;
-import com.example.carshop.Domain.CartItem;
+import com.example.carshop.Manager.FavoritesManager;
+import com.example.carshop.Manager.CartManager;
+import com.example.carshop.Domain.CartDomain;
 import com.example.carshop.R;
 
 import java.util.ArrayList;
@@ -141,7 +141,7 @@ public class FavoritesActivity extends BaseActivity {
         }
         
         int cartCount = 0;
-        for (CartItem item : cartManager.getCartItems()) {
+        for (CartDomain item : cartManager.getCartItems()) {
             cartCount += item.getQuantity();
         }
         if (cartCount > 0) {

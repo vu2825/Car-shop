@@ -10,10 +10,10 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import com.example.carshop.Adapter.CarsAdapter;
 import com.example.carshop.Adapter.CategoryAdapter;
 import com.example.carshop.Domain.CarDomain;
-import com.example.carshop.Domain.CartItem;
-import com.example.carshop.Domain.CartManager;
+import com.example.carshop.Domain.CartDomain;
+import com.example.carshop.Manager.CartManager;
 import com.example.carshop.Domain.CategoryDomain;
-import com.example.carshop.Domain.FavoritesManager;
+import com.example.carshop.Manager.FavoritesManager;
 import com.example.carshop.R;
 import com.example.carshop.databinding.ActivityMainBinding;
 import com.google.firebase.database.DataSnapshot;
@@ -75,9 +75,9 @@ public class MainActivity extends BaseActivity {
     private void updateCartIcon() {
         binding.cartIcon.setImageResource(R.drawable.btn_3);
         CartManager cartManager = CartManager.getInstance();
-        ArrayList<CartItem> items = cartManager.getCartItems();
+        ArrayList<CartDomain> items = cartManager.getCartItems();
         int totalCount = 0;
-        for (CartItem item : items) {
+        for (CartDomain item : items) {
             totalCount += item.getQuantity();
         }
         if (totalCount > 0) {

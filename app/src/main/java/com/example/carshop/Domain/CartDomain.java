@@ -2,14 +2,14 @@ package com.example.carshop.Domain;
 
 import java.io.Serializable;
 
-public class CartItem implements Serializable {
+public class CartDomain implements Serializable {
     private CarDomain car;
     private int quantity;
 
-    public CartItem() {
+    public CartDomain() {
     }
 
-    public CartItem(CarDomain car, int quantity) {
+    public CartDomain(CarDomain car, int quantity) {
         this.car = car;
         this.quantity = quantity;
     }

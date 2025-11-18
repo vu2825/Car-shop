@@ -10,7 +10,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.resource.bitmap.CenterCrop;
 import com.bumptech.glide.request.RequestOptions;
-import com.example.carshop.Domain.CartItem;
+import com.example.carshop.Domain.CartDomain;
 import com.example.carshop.databinding.ViewholderCartBinding;
 
 import java.text.NumberFormat;
@@ -18,7 +18,7 @@ import java.util.ArrayList;
 import java.util.Locale;
 
 public class CartAdapter extends RecyclerView.Adapter<CartAdapter.ViewHolder> {
-    ArrayList<CartItem> items;
+    ArrayList<CartDomain> items;
     Context context;
     private OnCartChangeListener cartChangeListener;
 
@@ -26,7 +26,7 @@ public class CartAdapter extends RecyclerView.Adapter<CartAdapter.ViewHolder> {
         void onCartChanged();
     }
 
-    public CartAdapter(ArrayList<CartItem> items) {
+    public CartAdapter(ArrayList<CartDomain> items) {
         this.items = items;
     }
 
@@ -44,7 +44,7 @@ public class CartAdapter extends RecyclerView.Adapter<CartAdapter.ViewHolder> {
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        CartItem item = items.get(position);
+        CartDomain item = items.get(position);
         holder.binding.titleTxt.setText(item.getCar().getTitle());
         holder.binding.priceTxt.setText("$" + NumberFormat.getNumberInstance(Locale.US).format(item.getCar().getPrice()));
         holder.binding.quantityTxt.setText(String.valueOf(item.getQuantity()));

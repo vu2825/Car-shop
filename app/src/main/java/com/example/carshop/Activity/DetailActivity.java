@@ -4,16 +4,11 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.widget.TextView;
 
-import androidx.activity.EdgeToEdge;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
-
 import com.bumptech.glide.Glide;
 import com.example.carshop.Domain.CarDomain;
-import com.example.carshop.Domain.FavoritesManager;
-import com.example.carshop.Domain.CartManager;
+import com.example.carshop.Domain.CartDomain;
+import com.example.carshop.Manager.FavoritesManager;
+import com.example.carshop.Manager.CartManager;
 import com.example.carshop.R;
 import com.example.carshop.databinding.ActivityDetailBinding;
 
@@ -122,7 +117,7 @@ public class DetailActivity extends BaseActivity {
         }
 
         int cartCount = 0;
-        for (com.example.carshop.Domain.CartItem item : cartManager.getCartItems()) {
+        for (CartDomain item : cartManager.getCartItems()) {
             cartCount += item.getQuantity();
         }
         if (cartCount > 0) {

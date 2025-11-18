@@ -16,10 +16,10 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.carshop.Adapter.CartAdapter;
 import android.content.Intent;
 
-import com.example.carshop.Domain.CartItem;
+import com.example.carshop.Domain.CartDomain;
 import com.example.carshop.Domain.CarDomain;
-import com.example.carshop.Domain.CartManager;
-import com.example.carshop.Domain.FavoritesManager;
+import com.example.carshop.Manager.CartManager;
+import com.example.carshop.Manager.FavoritesManager;
 import com.example.carshop.R;
 
 import java.text.NumberFormat;
@@ -32,7 +32,7 @@ public class CartActivity extends BaseActivity {
     private ImageView backBtn;
     private android.widget.Button checkoutBtn;
     private CartAdapter cartAdapter;
-    private ArrayList<CartItem> cartItems;
+    private ArrayList<CartDomain> cartDomains;
     private CartManager cartManager;
 
     @Override
@@ -82,9 +82,9 @@ public class CartActivity extends BaseActivity {
 
     private void initList() {
         cartManager = CartManager.getInstance();
-        cartItems = cartManager.getCartItems();
+        cartDomains = cartManager.getCartItems();
 
-        cartAdapter = new CartAdapter(cartItems);
+        cartAdapter = new CartAdapter(cartDomains);
         cartAdapter.setOnCartChangeListener(this::calculateCart);
 
         cartView.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.VERTICAL, false));
@@ -99,7 +99,7 @@ public class CartActivity extends BaseActivity {
 
         // Checkout button functionality
         checkoutBtn.setOnClickListener(v -> {
-            if (cartItems.isEmpty()) {
+            if (cartDomains.isEmpty()) {
                 Toast.makeText(this, "Your cart is empty", Toast.LENGTH_SHORT).show();
             } else {
                 // Show successful payment message
@@ -113,7 +113,7 @@ public class CartActivity extends BaseActivity {
 
     private void calculateCart() {
         double subtotal = 0;
-        for (CartItem item : cartItems) {
+        for (CartDomain item : cartDomains) {
             subtotal += item.getTotalPrice();
         }
         
@@ -126,7 +126,7 @@ public class CartActivity extends BaseActivity {
         totalTxt.setText("$" + formatter.format(total));
 
         // Show/hide empty cart message
-        if (cartItems.isEmpty()) {
+        if (cartDomains.isEmpty()) {
             emptyTxt.setVisibility(View.VISIBLE);
             cartView.setVisibility(View.GONE);
         } else {
@@ -184,7 +184,7 @@ public class CartActivity extends BaseActivity {
         }
         
         int cartCount = 0;
-        for (CartItem item : cartManager.getCartItems()) {
+        for (CartDomain item : cartManager.getCartItems()) {
             cartCount += item.getQuantity();
         }
         if (cartCount > 0) {

@@ -5,15 +5,9 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.TextView;
 
-import androidx.activity.EdgeToEdge;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
-
-import com.example.carshop.Domain.CartManager;
-import com.example.carshop.Domain.CartItem;
-import com.example.carshop.Domain.FavoritesManager;
+import com.example.carshop.Manager.CartManager;
+import com.example.carshop.Domain.CartDomain;
+import com.example.carshop.Manager.FavoritesManager;
 import com.example.carshop.R;
 import com.example.carshop.databinding.ActivityProfileBinding;
 
@@ -77,7 +71,7 @@ public class ProfileActivity extends BaseActivity {
         }
         
         int cartCount = 0;
-        for (CartItem item : cartManager.getCartItems()) {
+        for (CartDomain item : cartManager.getCartItems()) {
             cartCount += item.getQuantity();
         }
         if (cartCount > 0) {

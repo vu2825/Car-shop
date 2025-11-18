@@ -1,4 +1,6 @@
-package com.example.carshop.Domain;
+package com.example.carshop.Manager;
+
+import com.example.carshop.Domain.CarDomain;
 
 import java.util.ArrayList;
 

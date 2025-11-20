@@ -3,6 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <application
+        android:name=".MyApplication"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -12,10 +13,19 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.CarShop">
         <activity
+            android:name=".Activity.LoginActivity"
+            android:exported="false" />
+        <activity
+            android:name=".Activity.SignupActivity"
+            android:exported="false" />
+        <activity
             android:name=".Activity.CartActivity"
             android:exported="false" />
         <activity
             android:name=".Activity.ProfileActivity"
+            android:exported="false" />
+        <activity
+            android:name=".Activity.ResetPasswordActivity"
             android:exported="false" />
         <activity
             android:name=".Activity.DetailActivity"
@@ -25,6 +35,9 @@
             android:exported="false" />
         <activity
             android:name=".Activity.BaseActivity"
+            android:exported="false" />
+        <activity
+            android:name=".Activity.EditProfileActivity"
             android:exported="false" />
         <activity
             android:name=".Activity.IntroActivity"

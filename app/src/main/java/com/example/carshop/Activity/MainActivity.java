@@ -11,11 +11,14 @@ import com.example.carshop.Adapter.CarsAdapter;
 import com.example.carshop.Adapter.CategoryAdapter;
 import com.example.carshop.Domain.CarDomain;
 import com.example.carshop.Domain.CartDomain;
+import com.example.carshop.Domain.UserProfile;
 import com.example.carshop.Manager.CartManager;
 import com.example.carshop.Domain.CategoryDomain;
 import com.example.carshop.Manager.FavoritesManager;
 import com.example.carshop.R;
 import com.example.carshop.databinding.ActivityMainBinding;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
@@ -27,12 +30,25 @@ import java.util.ArrayList;
 
 public class MainActivity extends BaseActivity {
     ActivityMainBinding binding;
+    private FirebaseAuth auth;
+    private DatabaseReference profileRef;
+    private ValueEventListener profileListener;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        auth = FirebaseAuth.getInstance();
+
+        FirebaseUser currentUser = auth.getCurrentUser();
+        if (currentUser == null) {
+            redirectToLogin();
+            return;
+        }
+
+        profileRef = database.getReference("users").child(currentUser.getUid());
+        loadUserHeader(currentUser);
 
         initCategoryList();
         initPopularList();
@@ -140,5 +156,45 @@ public class MainActivity extends BaseActivity {
             public void onCancelled(@NonNull DatabaseError error) {
             }
         });
+    }
+
+    private void loadUserHeader(FirebaseUser currentUser) {
+        binding.userNameHeader.setText(currentUser.getEmail() != null ? currentUser.getEmail() : "User");
+        profileListener = new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                UserProfile profile = snapshot.getValue(UserProfile.class);
+                if (profile != null && profile.getFullName() != null && !profile.getFullName().isEmpty()) {
+                    binding.userNameHeader.setText(profile.getFullName());
+                } else if (currentUser.getDisplayName() != null && !currentUser.getDisplayName().isEmpty()) {
+                    binding.userNameHeader.setText(currentUser.getDisplayName());
+                } else if (currentUser.getEmail() != null) {
+                    binding.userNameHeader.setText(currentUser.getEmail());
+                } else {
+                    binding.userNameHeader.setText("User");
+                }
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                // ignore
+            }
+        };
+        profileRef.addValueEventListener(profileListener);
+    }
+
+    private void redirectToLogin() {
+        Intent intent = new Intent(MainActivity.this, LoginActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
+        finish();
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (profileRef != null && profileListener != null) {
+            profileRef.removeEventListener(profileListener);
+        }
     }
 }

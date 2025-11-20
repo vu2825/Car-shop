@@ -64,5 +64,9 @@ public class FavoritesManager {
     public boolean isEmpty() {
         return favorites.isEmpty();
     }
+
+    public void clear() {
+        favorites.clear();
+    }
 }
 

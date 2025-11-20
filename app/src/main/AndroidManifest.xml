@@ -12,10 +12,16 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.CarShop">
         <activity
+            android:name=".Activity.CartActivity"
+            android:exported="false" />
+        <activity
             android:name=".Activity.ProfileActivity"
             android:exported="false" />
         <activity
             android:name=".Activity.DetailActivity"
+            android:exported="false" />
+        <activity
+            android:name=".Activity.FavoritesActivity"
             android:exported="false" />
         <activity
             android:name=".Activity.BaseActivity"

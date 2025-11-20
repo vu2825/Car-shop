@@ -3,6 +3,8 @@ package com.example.carshop.Activity;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
+import android.view.animation.Animation;
+import android.view.animation.AnimationUtils;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -80,7 +82,11 @@ public class FavoritesActivity extends BaseActivity {
     }
 
     private void setVariable() {
-        backBtn.setOnClickListener(v -> finish());
+        backBtn.setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            backBtn.startAnimation(flash);
+            finish();
+        });
     }
 
     private void updateEmptyState() {
@@ -103,6 +109,9 @@ public class FavoritesActivity extends BaseActivity {
     
     private void setupBottomNavigation() {
         findViewById(R.id.homeBtn).setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            v.startAnimation(flash);
+
             Intent intent = new Intent(FavoritesActivity.this, MainActivity.class);
             intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivity(intent);
@@ -111,14 +120,22 @@ public class FavoritesActivity extends BaseActivity {
         
         findViewById(R.id.favoritesBtn).setOnClickListener(v -> {
             // Already on favorites page
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            v.startAnimation(flash);
         });
         
         findViewById(R.id.cartBtn).setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            v.startAnimation(flash);
+
             Intent intent = new Intent(FavoritesActivity.this, CartActivity.class);
             startActivity(intent);
         });
         
         findViewById(R.id.profileBtn).setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            v.startAnimation(flash);
+
             Intent intent = new Intent(FavoritesActivity.this, ProfileActivity.class);
             startActivity(intent);
         });

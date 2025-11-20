@@ -3,6 +3,8 @@ package com.example.carshop.Activity;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
+import android.view.animation.Animation;
+import android.view.animation.AnimationUtils;
 
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -36,7 +38,7 @@ public class MainActivity extends BaseActivity {
 
         initCategoryList();
         initPopularList();
-        bottomNavigation();
+        setupBottomNavigation();
         updateCartIcon();
         updateFavoritesIcon();
     }
@@ -48,29 +50,67 @@ public class MainActivity extends BaseActivity {
         updateFavoritesIcon();
     }
 
-    private void bottomNavigation() {
-        // Home button (btn_1) - already on main page, do nothing
+    private void setupBottomNavigation() {
+
+        // Home button (btn_1)
         binding.homeBtn.setOnClickListener(v -> {
-            // Already on main page
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            binding.homeBtn.startAnimation(flash);
+            // Không chuyển activity vì đang ở màn này
         });
-        
+
         // Favorites button (btn_2)
-        binding.favoritesBtn.setOnClickListener(v -> startActivity(new Intent(MainActivity.this, FavoritesActivity.class)));
-        
-        binding.profileBtn.setOnClickListener(v -> startActivity(new Intent(MainActivity.this, ProfileActivity.class)));
-        binding.cartBtn.setOnClickListener(v -> startActivity(new Intent(MainActivity.this, CartActivity.class)));
+        binding.favoritesBtn.setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            binding.favoritesBtn.startAnimation(flash);
+
+            flash.setAnimationListener(new Animation.AnimationListener() {
+                @Override public void onAnimationStart(Animation animation) {}
+
+                @Override
+                public void onAnimationEnd(Animation animation) {
+                    startActivity(new Intent(MainActivity.this, FavoritesActivity.class));
+                }
+
+                @Override public void onAnimationRepeat(Animation animation) {}
+            });
+        });
+
+        // Cart button
+        binding.cartBtn.setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            binding.cartBtn.startAnimation(flash);
+
+            flash.setAnimationListener(new Animation.AnimationListener() {
+                @Override public void onAnimationStart(Animation animation) {}
+
+                @Override
+                public void onAnimationEnd(Animation animation) {
+                    startActivity(new Intent(MainActivity.this, CartActivity.class));
+                }
+
+                @Override public void onAnimationRepeat(Animation animation) {}
+            });
+        });
+
+        // Profile button
+        binding.profileBtn.setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            binding.profileBtn.startAnimation(flash);
+
+            flash.setAnimationListener(new Animation.AnimationListener() {
+                @Override public void onAnimationStart(Animation animation) {}
+
+                @Override
+                public void onAnimationEnd(Animation animation) {
+                    startActivity(new Intent(MainActivity.this, ProfileActivity.class));
+                }
+
+                @Override public void onAnimationRepeat(Animation animation) {}
+            });
+        });
     }
-    
-    private void updateFavoritesIcon() {
-        FavoritesManager favoritesManager = FavoritesManager.getInstance();
-        int count = favoritesManager.getCount();
-        if (count > 0) {
-            binding.favoritesBadge.setVisibility(View.VISIBLE);
-            binding.favoritesBadge.setText(String.valueOf(count));
-        } else {
-            binding.favoritesBadge.setVisibility(View.GONE);
-        }
-    }
+
 
     private void updateCartIcon() {
         binding.cartIcon.setImageResource(R.drawable.btn_3);
@@ -85,6 +125,17 @@ public class MainActivity extends BaseActivity {
             binding.cartBadge.setText(String.valueOf(totalCount));
         } else {
             binding.cartBadge.setVisibility(View.GONE);
+        }
+    }
+
+    private void updateFavoritesIcon() {
+        FavoritesManager favoritesManager = FavoritesManager.getInstance();
+        int favoritesCount = favoritesManager.getCount();
+        if (favoritesCount > 0) {
+            binding.favoritesBadge.setVisibility(View.VISIBLE);
+            binding.favoritesBadge.setText(String.valueOf(favoritesCount));
+        } else {
+            binding.favoritesBadge.setVisibility(View.GONE);
         }
     }
 

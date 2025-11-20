@@ -2,6 +2,8 @@ package com.example.carshop.Activity;
 
 import android.os.Bundle;
 import android.view.View;
+import android.view.animation.Animation;
+import android.view.animation.AnimationUtils;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -95,10 +97,17 @@ public class CartActivity extends BaseActivity {
 
     private void setVariable() {
         // Back button functionality
-        backBtn.setOnClickListener(v -> finish());
+        backBtn.setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            backBtn.startAnimation(flash);
+            finish();
+        });
 
         // Checkout button functionality
         checkoutBtn.setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            checkoutBtn.startAnimation(flash);
+
             if (cartDomains.isEmpty()) {
                 Toast.makeText(this, "Your cart is empty", Toast.LENGTH_SHORT).show();
             } else {
@@ -145,6 +154,9 @@ public class CartActivity extends BaseActivity {
     
     private void setupBottomNavigation() {
         findViewById(R.id.homeBtn).setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            v.startAnimation(flash);
+
             Intent intent = new Intent(CartActivity.this, MainActivity.class);
             intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivity(intent);
@@ -152,15 +164,22 @@ public class CartActivity extends BaseActivity {
         });
         
         findViewById(R.id.favoritesBtn).setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            v.startAnimation(flash);
+
             Intent intent = new Intent(CartActivity.this, FavoritesActivity.class);
             startActivity(intent);
         });
         
         findViewById(R.id.cartBtn).setOnClickListener(v -> {
-            // Already on cart page
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            v.startAnimation(flash);
         });
         
         findViewById(R.id.profileBtn).setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            v.startAnimation(flash);
+
             Intent intent = new Intent(CartActivity.this, ProfileActivity.class);
             startActivity(intent);
         });

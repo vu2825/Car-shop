@@ -3,6 +3,7 @@ package com.example.carshop.Activity;
 import android.content.Intent;
 import android.os.Bundle;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import com.bumptech.glide.Glide;
 import com.example.carshop.Domain.CarDomain;
@@ -62,17 +63,28 @@ public class DetailActivity extends BaseActivity {
         });
 
         // Favorite icon click listener
-        binding.imageView7.setOnClickListener(v -> {
-            if (object != null) {
-                if (favoritesManager.isFavorite(object)) {
-                    favoritesManager.removeFromFavorites(object);
-                } else {
-                    favoritesManager.addToFavorites(object);
-                }
-                // Update bottom navigation badge to reflect changes
-                updateBottomNavigationBadges();
-            }
-        });
+        updateFavoriteIcon();
+        binding.imageView7.setOnClickListener(v -> toggleFavorite());
+    }
+
+    private void toggleFavorite() {
+        if (object == null) return;
+        if (favoritesManager.isFavorite(object)) {
+            favoritesManager.removeFromFavorites(object);
+        } else {
+            favoritesManager.addToFavorites(object);
+        }
+        updateFavoriteIcon();
+        updateBottomNavigationBadges();
+    }
+
+    private void updateFavoriteIcon() {
+        if (object == null) return;
+        if (favoritesManager != null && favoritesManager.isFavorite(object)) {
+            binding.imageView7.setImageResource(R.drawable.favo);
+        } else {
+            binding.imageView7.setImageResource(R.drawable.fav_icon);
+        }
     }
 
     private void setupBottomNavigation() {

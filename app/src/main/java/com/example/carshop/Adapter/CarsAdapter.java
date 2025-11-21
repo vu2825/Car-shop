@@ -18,11 +18,17 @@ import com.example.carshop.databinding.ViewholderCarsBinding;
 import java.util.ArrayList;
 
 public class CarsAdapter extends RecyclerView.Adapter<CarsAdapter.ViewHolder> {
-    ArrayList<CarDomain> items;
+    private final ArrayList<CarDomain> items;
     Context context;
 
     public CarsAdapter(ArrayList<CarDomain> items) {
         this.items = items;
+    }
+
+    public void setItems(ArrayList<CarDomain> newItems) {
+        items.clear();
+        items.addAll(newItems);
+        notifyDataSetChanged();
     }
 
     @NonNull

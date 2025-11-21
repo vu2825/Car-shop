@@ -16,6 +16,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.carshop.Adapter.CartAdapter;
 import android.content.Intent;
 
+import com.example.carshop.Data.UserDataRepository;
 import com.example.carshop.Domain.CartDomain;
 import com.example.carshop.Domain.CarDomain;
 import com.example.carshop.Manager.CartManager;
@@ -26,7 +27,7 @@ import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.Locale;
 
-public class CartActivity extends BaseActivity {
+public class CartActivity extends BaseActivity implements CartManager.OnCartChangedListener {
     private RecyclerView cartView;
     private TextView emptyTxt, totalFeeTxt, deliveryTxt, totalTxt;
     private ImageView backBtn;
@@ -53,6 +54,18 @@ public class CartActivity extends BaseActivity {
         
         // Check if a car was passed from DetailActivity
         handleIntentCar();
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        cartManager.addListener(this);
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        cartManager.removeListener(this);
     }
     
     @Override
@@ -136,11 +149,17 @@ public class CartActivity extends BaseActivity {
         
         // Update bottom navigation badge immediately
         updateBottomNavigationBadges();
+        UserDataRepository.saveCart(cartDomains);
     }
 
     public void refreshCart() {
         cartAdapter.notifyDataSetChanged();
         calculateCart();
+    }
+
+    @Override
+    public void onCartChanged() {
+        runOnUiThread(this::refreshCart);
     }
     
     private void setupBottomNavigation() {

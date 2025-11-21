@@ -2,15 +2,23 @@ package com.example.carshop.Domain;
 
 public class UserProfile {
     private String fullName;
+    private String email;
     private String phoneNumber;
+    private String dob;
+    private String gender;
+    private String location;
 
     public UserProfile() {
         // Needed for Firebase
     }
 
-    public UserProfile(String fullName, String phoneNumber) {
+    public UserProfile(String fullName, String email, String phoneNumber, String dob, String gender, String location) {
         this.fullName = fullName;
+        this.email = email;
         this.phoneNumber = phoneNumber;
+        this.dob = dob;
+        this.gender = gender;
+        this.location = location;
     }
 
     public String getFullName() {
@@ -21,6 +29,14 @@ public class UserProfile {
         this.fullName = fullName;
     }
 
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
     public String getPhoneNumber() {
         return phoneNumber;
     }
@@ -28,6 +44,28 @@ public class UserProfile {
     public void setPhoneNumber(String phoneNumber) {
         this.phoneNumber = phoneNumber;
     }
+
+    public String getDob() {
+        return dob;
+    }
+
+    public void setDob(String dob) {
+        this.dob = dob;
+    }
+
+    public String getGender() {
+        return gender;
+    }
+
+    public void setGender(String gender) {
+        this.gender = gender;
+    }
+
+    public String getLocation() {
+        return location;
+    }
+
+    public void setLocation(String location) {
+        this.location = location;
+    }
 }
-
-

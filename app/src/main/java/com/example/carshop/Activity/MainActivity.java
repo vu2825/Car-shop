@@ -2,7 +2,12 @@ package com.example.carshop.Activity;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.EditText;
+import android.widget.Toast;
 
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -33,6 +38,12 @@ public class MainActivity extends BaseActivity {
     private FirebaseAuth auth;
     private DatabaseReference profileRef;
     private ValueEventListener profileListener;
+    private final ArrayList<CarDomain> allCars = new ArrayList<>();
+    private final ArrayList<CarDomain> filteredCars = new ArrayList<>();
+    private CarsAdapter carsAdapter;
+    private String currentSearchQuery = "";
+    private Double minPriceFilter, maxPriceFilter, minSpeedFilter, minEngineOutputFilter, minSeatFilter;
+    private String selectedBrandFilter = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -55,6 +66,7 @@ public class MainActivity extends BaseActivity {
         bottomNavigation();
         updateCartIcon();
         updateFavoritesIcon();
+        setupSearchAndFilters();
     }
 
     @Override
@@ -107,22 +119,27 @@ public class MainActivity extends BaseActivity {
     private void initPopularList() {
         DatabaseReference myref = database.getReference("Cars");
         binding.progressBarPopular.setVisibility(View.VISIBLE);
-        ArrayList<CarDomain> items = new ArrayList<>();
+        if (carsAdapter == null) {
+            carsAdapter = new CarsAdapter(new ArrayList<>());
+            binding.recyclerViewPopular.setLayoutManager(new GridLayoutManager(MainActivity.this, 2));
+            binding.recyclerViewPopular.setAdapter(carsAdapter);
+            binding.recyclerViewPopular.setNestedScrollingEnabled(true);
+        }
 
         myref.addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
+                allCars.clear();
                 if (snapshot.exists()) {
                     for (DataSnapshot issue : snapshot.getChildren()) {
-                        items.add(issue.getValue(CarDomain.class));
+                        CarDomain car = issue.getValue(CarDomain.class);
+                        if (car != null) {
+                            allCars.add(car);
+                        }
                     }
-                    if (!items.isEmpty()) {
-                        binding.recyclerViewPopular.setLayoutManager(new GridLayoutManager(MainActivity.this, 2));
-                        binding.recyclerViewPopular.setAdapter(new CarsAdapter(items));
-                        binding.recyclerViewPopular.setNestedScrollingEnabled(true);
-                    }
-                    binding.progressBarPopular.setVisibility(View.GONE);
                 }
+                binding.progressBarPopular.setVisibility(View.GONE);
+                applyFilters();
             }
 
             @Override
@@ -145,7 +162,7 @@ public class MainActivity extends BaseActivity {
                     }
                     if (!categoryModels.isEmpty()) {
                         binding.recyclerViewCategory.setLayoutManager(new LinearLayoutManager(MainActivity.this, LinearLayoutManager.HORIZONTAL, false));
-                        binding.recyclerViewCategory.setAdapter(new CategoryAdapter(categoryModels));
+                        binding.recyclerViewCategory.setAdapter(new CategoryAdapter(categoryModels, MainActivity.this::onCategorySelected));
                         binding.recyclerViewCategory.setNestedScrollingEnabled(false);
                     }
                     binding.progressBarCategory.setVisibility(View.GONE);
@@ -158,26 +175,171 @@ public class MainActivity extends BaseActivity {
         });
     }
 
+    private void setupSearchAndFilters() {
+        binding.editTextText.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                currentSearchQuery = s.toString().trim();
+                applyFilters();
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {}
+        });
+
+        binding.imageView4.setOnClickListener(v -> showFilterDialog());
+    }
+
+    private void onCategorySelected(String categoryName) {
+        if (categoryName == null) {
+            selectedBrandFilter = "";
+        } else if (categoryName.equalsIgnoreCase(selectedBrandFilter)) {
+            // tapping again clears the filter
+            selectedBrandFilter = "";
+        } else {
+            selectedBrandFilter = categoryName;
+        }
+        applyFilters();
+    }
+
+    private void showFilterDialog() {
+        View dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_filter, null);
+        EditText minPriceInput = dialogView.findViewById(R.id.minPriceInput);
+        EditText maxPriceInput = dialogView.findViewById(R.id.maxPriceInput);
+        EditText minSpeedInput = dialogView.findViewById(R.id.minSpeedInput);
+        EditText minEngineInput = dialogView.findViewById(R.id.minEngineInput);
+        EditText minSeatInput = dialogView.findViewById(R.id.minSeatInput);
+
+        if (minPriceFilter != null) minPriceInput.setText(String.valueOf(minPriceFilter));
+        if (maxPriceFilter != null) maxPriceInput.setText(String.valueOf(maxPriceFilter));
+        if (minSpeedFilter != null) minSpeedInput.setText(String.valueOf(minSpeedFilter));
+        if (minEngineOutputFilter != null) minEngineInput.setText(String.valueOf(minEngineOutputFilter));
+        if (minSeatFilter != null) minSeatInput.setText(String.valueOf(minSeatFilter));
+
+        new androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle("Filter cars")
+                .setView(dialogView)
+                .setPositiveButton("Apply", (dialog, which) -> {
+                    minPriceFilter = parseDoubleOrNull(minPriceInput.getText().toString());
+                    maxPriceFilter = parseDoubleOrNull(maxPriceInput.getText().toString());
+                    minSpeedFilter = parseDoubleOrNull(minSpeedInput.getText().toString());
+                    minEngineOutputFilter = parseDoubleOrNull(minEngineInput.getText().toString());
+                    minSeatFilter = parseDoubleOrNull(minSeatInput.getText().toString());
+                    applyFilters();
+                })
+                .setNegativeButton("Cancel", null)
+                .setNeutralButton("Clear", (dialog, which) -> {
+                    minPriceFilter = null;
+                    maxPriceFilter = null;
+                    minSpeedFilter = null;
+                    minEngineOutputFilter = null;
+                    minSeatFilter = null;
+                    applyFilters();
+                })
+                .show();
+    }
+
+    private void applyFilters() {
+        if (carsAdapter == null) {
+            return;
+        }
+        filteredCars.clear();
+        for (CarDomain car : allCars) {
+            if (!matchesSearch(car)) continue;
+            if (!matchesPrice(car)) continue;
+            if (!matchesSpeed(car)) continue;
+            if (!matchesEngineOutput(car)) continue;
+            if (!matchesSeats(car)) continue;
+            if (!matchesBrand(car)) continue;
+            filteredCars.add(car);
+        }
+        carsAdapter.setItems(new ArrayList<>(filteredCars));
+    }
+
+    private boolean matchesSearch(CarDomain car) {
+        if (currentSearchQuery.isEmpty()) return true;
+        return car.getTitle() != null && car.getTitle().toLowerCase().contains(currentSearchQuery.toLowerCase());
+    }
+
+    private boolean matchesPrice(CarDomain car) {
+        if (minPriceFilter != null && car.getPrice() < minPriceFilter) return false;
+        if (maxPriceFilter != null && car.getPrice() > maxPriceFilter) return false;
+        return true;
+    }
+
+    private boolean matchesSpeed(CarDomain car) {
+        if (minSpeedFilter == null) return true;
+        double speed = parseNumericValue(car.getHighestSpeed());
+        return speed >= minSpeedFilter;
+    }
+
+    private boolean matchesEngineOutput(CarDomain car) {
+        if (minEngineOutputFilter == null) return true;
+        double power = parseNumericValue(car.getEngineOutput());
+        return power >= minEngineOutputFilter;
+    }
+
+    private boolean matchesSeats(CarDomain car) {
+        if (minSeatFilter == null) return true;
+        double seats = parseNumericValue(car.getTotalCapacity());
+        return seats >= minSeatFilter;
+    }
+
+    private boolean matchesBrand(CarDomain car) {
+        if (selectedBrandFilter == null || selectedBrandFilter.isEmpty()) return true;
+        String title = car.getTitle();
+        if (title == null) return false;
+        return title.toLowerCase().contains(selectedBrandFilter.toLowerCase());
+    }
+
+    private Double parseDoubleOrNull(String text) {
+        if (text == null || text.trim().isEmpty()) return null;
+        try {
+            return Double.parseDouble(text.trim());
+        } catch (NumberFormatException e) {
+            Toast.makeText(this, "Invalid number: " + text, Toast.LENGTH_SHORT).show();
+            return null;
+        }
+    }
+
+    private double parseNumericValue(String raw) {
+        if (raw == null) return 0;
+        String digits = raw.replaceAll("[^0-9.]", "");
+        if (digits.isEmpty()) return 0;
+        try {
+            return Double.parseDouble(digits);
+        } catch (NumberFormatException e) {
+            return 0;
+        }
+    }
+
     private void loadUserHeader(FirebaseUser currentUser) {
-        binding.userNameHeader.setText(currentUser.getEmail() != null ? currentUser.getEmail() : "User");
+        // Set initial value to "User" instead of email
+        binding.userNameHeader.setText("User");
+        
         profileListener = new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
                 UserProfile profile = snapshot.getValue(UserProfile.class);
                 if (profile != null && profile.getFullName() != null && !profile.getFullName().isEmpty()) {
+                    // Priority 1: Show full name from profile
                     binding.userNameHeader.setText(profile.getFullName());
                 } else if (currentUser.getDisplayName() != null && !currentUser.getDisplayName().isEmpty()) {
+                    // Priority 2: Show display name from Firebase Auth
                     binding.userNameHeader.setText(currentUser.getDisplayName());
-                } else if (currentUser.getEmail() != null) {
-                    binding.userNameHeader.setText(currentUser.getEmail());
                 } else {
+                    // Priority 3: Show generic "User" if no name available
                     binding.userNameHeader.setText("User");
                 }
             }
 
             @Override
             public void onCancelled(@NonNull DatabaseError error) {
-                // ignore
+                // If error loading, show generic "User"
+                binding.userNameHeader.setText("User");
             }
         };
         profileRef.addValueEventListener(profileListener);

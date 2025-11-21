@@ -33,11 +33,22 @@
         android:hint="Full name"
         android:inputType="textPersonName"
         android:padding="8dp"
+        android:paddingStart="50dp"
         android:textColor="@color/white"
-        android:textColorHint="@color/white"
+        android:textColorHint="#9E9E9E"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/textView3" />
+
+    <ImageView
+        android:id="@+id/imageView14"
+        android:layout_width="25dp"
+        android:layout_height="25dp"
+        android:layout_marginStart="8sp"
+        app:layout_constraintBottom_toBottomOf="@+id/fullNameEdt"
+        app:layout_constraintStart_toStartOf="@+id/fullNameEdt"
+        app:layout_constraintTop_toTopOf="@+id/fullNameEdt"
+        app:srcCompat="@drawable/btn_4" />
 
     <EditText
         android:id="@+id/phoneEdt"
@@ -47,17 +58,27 @@
         android:layout_marginTop="16dp"
         android:layout_marginEnd="24dp"
         android:background="@drawable/edittext_background"
-        android:drawableStart="@drawable/contact"
-        android:drawablePadding="16dp"
         android:ems="10"
         android:hint="Phone number"
         android:inputType="phone"
         android:padding="8dp"
+        android:paddingStart="50dp"
         android:textColor="@color/white"
-        android:textColorHint="@color/white"
+        android:textColorHint="#9E9E9E"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/fullNameEdt" />
+        app:layout_constraintTop_toBottomOf="@+id/fullNameEdt"
+        tools:ignore="RtlSymmetry" />
+
+    <ImageView
+        android:id="@+id/imageView13"
+        android:layout_width="27dp"
+        android:layout_height="27dp"
+        android:layout_marginStart="8sp"
+        app:layout_constraintBottom_toBottomOf="@+id/phoneEdt"
+        app:layout_constraintStart_toStartOf="@+id/phoneEdt"
+        app:layout_constraintTop_toTopOf="@+id/phoneEdt"
+        app:srcCompat="@drawable/contact" />
 
     <EditText
         android:id="@+id/emailEdt"
@@ -68,13 +89,13 @@
         android:layout_marginEnd="24dp"
         android:background="@drawable/edittext_background"
         android:drawableStart="@drawable/email"
-        android:drawablePadding="16dp"
+        android:drawablePadding="18dp"
         android:ems="10"
         android:hint="Email"
         android:inputType="textEmailAddress"
         android:padding="8dp"
         android:textColor="@color/white"
-        android:textColorHint="@color/white"
+        android:textColorHint="#9E9E9E"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/phoneEdt" />
@@ -88,13 +109,13 @@
         android:layout_marginEnd="24dp"
         android:background="@drawable/edittext_background"
         android:drawableStart="@drawable/password"
-        android:drawablePadding="16dp"
+        android:drawablePadding="18dp"
         android:ems="10"
         android:hint="Password"
         android:inputType="textPassword"
         android:padding="8dp"
         android:textColor="@color/white"
-        android:textColorHint="@color/white"
+        android:textColorHint="#9E9E9E"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/emailEdt" />
@@ -108,13 +129,13 @@
         android:layout_marginEnd="24dp"
         android:background="@drawable/edittext_background"
         android:drawableStart="@drawable/password"
-        android:drawablePadding="16dp"
+        android:drawablePadding="18dp"
         android:ems="10"
         android:hint="Confirm password"
         android:inputType="textPassword"
         android:padding="8dp"
         android:textColor="@color/white"
-        android:textColorHint="@color/white"
+        android:textColorHint="#9E9E9E"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/passwordEdt" />
@@ -135,14 +156,28 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/confirmPasswordEdt" />
 
-    <TextView
-        android:id="@+id/textView5"
+    <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="32dp"
-        android:text="Already have an account? Login"
-        android:textColor="@color/white"
+        android:orientation="horizontal"
         app:layout_constraintEnd_toEndOf="@+id/signupBtn"
         app:layout_constraintStart_toStartOf="@+id/signupBtn"
-        app:layout_constraintTop_toBottomOf="@+id/signupBtn" />
+        app:layout_constraintTop_toBottomOf="@+id/signupBtn">
+
+        <TextView
+            android:id="@+id/textView5"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Already have an account? "
+            android:textColor="@color/white" />
+
+        <TextView
+            android:id="@+id/loginTxt"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Login"
+            android:textColor="@color/white"
+            android:textStyle="bold" />
+    </LinearLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

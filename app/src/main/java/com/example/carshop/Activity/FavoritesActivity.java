@@ -22,7 +22,7 @@ import com.example.carshop.R;
 
 import java.util.ArrayList;
 
-public class FavoritesActivity extends BaseActivity {
+public class FavoritesActivity extends BaseActivity implements FavoritesManager.OnFavoritesChangedListener {
     private RecyclerView favoritesView;
     private TextView emptyTxt;
     private ImageView backBtn;
@@ -45,19 +45,6 @@ public class FavoritesActivity extends BaseActivity {
         initList();
         setVariable();
         setupBottomNavigation();
-    }
-
-    @Override
-    protected void onStart() {
-        super.onStart();
-        refreshFavorites();
-    }
-    
-    @Override
-    protected void onResume() {
-        super.onResume();
-        refreshFavorites();
-        updateBottomNavigationBadges();
     }
 
     private void initView() {
@@ -99,6 +86,30 @@ public class FavoritesActivity extends BaseActivity {
         favoritesAdapter.notifyDataSetChanged();
         updateEmptyState();
         updateBottomNavigationBadges();
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        favoritesManager.addListener(this);
+        refreshFavorites();
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        favoritesManager.removeListener(this);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        updateBottomNavigationBadges();
+    }
+
+    @Override
+    public void onFavoritesChanged() {
+        runOnUiThread(this::refreshFavorites);
     }
     
     private void setupBottomNavigation() {

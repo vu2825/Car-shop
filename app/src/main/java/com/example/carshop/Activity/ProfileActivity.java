@@ -6,6 +6,7 @@ import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.example.carshop.Data.UserDataRepository;
 import com.example.carshop.Manager.CartManager;
 import com.example.carshop.Domain.CartDomain;
 import com.example.carshop.Manager.FavoritesManager;
@@ -80,6 +81,7 @@ public class ProfileActivity extends BaseActivity {
     private void setupProfileActions() {
         binding.logoutBtn.setOnClickListener(v -> {
             auth.signOut();
+            UserDataRepository.stopSync();
             CartManager.getInstance().clear();
             FavoritesManager.getInstance().clear();
             redirectToLogin();
@@ -106,22 +108,85 @@ public class ProfileActivity extends BaseActivity {
             redirectToLogin();
             return;
         }
-        binding.userEmailTxt.setText(user.getEmail());
+        
+        // Set initial values - don't set email as name placeholder
+        binding.userNameTxt.setText("User");
+        
+        // Set email from Firebase Auth
+        String authEmail = user.getEmail();
+        if (authEmail != null) {
+            binding.userEmailTxt.setText(authEmail);
+            binding.profileDetailEmailTxt.setText(authEmail);
+        }
+        
         profileListener = new ValueEventListener() {
             @Override
             public void onDataChange(DataSnapshot snapshot) {
                 UserProfile profile = snapshot.getValue(UserProfile.class);
                 if (profile != null) {
-                    binding.userNameTxt.setText(profile.getFullName());
-                    String phone = profile.getPhoneNumber();
-                    if (phone == null || phone.isEmpty()) {
-                        binding.userPhoneTxt.setText("No phone on file");
+                    // Update header profile information - prioritize full name
+                    String fullName = profile.getFullName();
+                    if (fullName != null && !fullName.isEmpty()) {
+                        binding.userNameTxt.setText(fullName);
+                        binding.profileDetailNameTxt.setText(fullName);
                     } else {
+                        // Only show "New user" if no name is set in profile
+                        binding.userNameTxt.setText("New user");
+                        binding.profileDetailNameTxt.setText("Not set");
+                    }
+                    
+                    String phone = profile.getPhoneNumber();
+                    if (phone != null && !phone.isEmpty()) {
                         binding.userPhoneTxt.setText(phone);
+                        binding.profileDetailPhoneTxt.setText(phone);
+                    } else {
+                        binding.userPhoneTxt.setText("No phone on file");
+                        binding.profileDetailPhoneTxt.setText("Not set");
+                    }
+                    
+                    // Update profile details section
+                    String email = profile.getEmail();
+                    if (email != null && !email.isEmpty()) {
+                        binding.profileDetailEmailTxt.setText(email);
+                    } else if (authEmail != null) {
+                        binding.profileDetailEmailTxt.setText(authEmail);
+                    } else {
+                        binding.profileDetailEmailTxt.setText("Not set");
+                    }
+                    
+                    String dob = profile.getDob();
+                    if (dob != null && !dob.isEmpty()) {
+                        binding.profileDetailDobTxt.setText(dob);
+                    } else {
+                        binding.profileDetailDobTxt.setText("Not set");
+                    }
+                    
+                    String gender = profile.getGender();
+                    if (gender != null && !gender.isEmpty() && !gender.equals("Select Gender")) {
+                        binding.profileDetailGenderTxt.setText(gender);
+                    } else {
+                        binding.profileDetailGenderTxt.setText("Not set");
+                    }
+                    
+                    String location = profile.getLocation();
+                    if (location != null && !location.isEmpty()) {
+                        binding.profileDetailLocationTxt.setText(location);
+                    } else {
+                        binding.profileDetailLocationTxt.setText("Not set");
                     }
                 } else {
                     binding.userNameTxt.setText("New user");
                     binding.userPhoneTxt.setText("No phone on file");
+                    binding.profileDetailNameTxt.setText("Not set");
+                    binding.profileDetailPhoneTxt.setText("Not set");
+                    if (authEmail != null) {
+                        binding.profileDetailEmailTxt.setText(authEmail);
+                    } else {
+                        binding.profileDetailEmailTxt.setText("Not set");
+                    }
+                    binding.profileDetailDobTxt.setText("Not set");
+                    binding.profileDetailGenderTxt.setText("Not set");
+                    binding.profileDetailLocationTxt.setText("Not set");
                 }
             }
 

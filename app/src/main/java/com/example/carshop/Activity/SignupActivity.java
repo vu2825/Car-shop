@@ -46,7 +46,7 @@ public class SignupActivity extends AppCompatActivity {
         passEdt = findViewById(R.id.passwordEdt);
         confirmPassEdt = findViewById(R.id.confirmPasswordEdt);
         signupBtn = findViewById(R.id.signupBtn);
-        loginBtn = findViewById(R.id.textView5);
+        loginBtn = findViewById(R.id.loginTxt);
     }
 
     private void setVariable() {
@@ -101,7 +101,7 @@ public class SignupActivity extends AppCompatActivity {
                         Toast.makeText(SignupActivity.this, "User session error.", Toast.LENGTH_SHORT).show();
                         return;
                     }
-                    UserProfile profile = new UserProfile(fullName, phone);
+                    UserProfile profile = new UserProfile(fullName, email, phone, "", "", "");
                     FirebaseDatabase.getInstance().getReference("users")
                             .child(user.getUid())
                             .setValue(profile)

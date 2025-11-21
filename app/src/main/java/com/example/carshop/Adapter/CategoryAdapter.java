@@ -14,11 +14,17 @@ import com.example.carshop.databinding.ViewholderCategoryBinding;
 import java.util.ArrayList;
 
 public class CategoryAdapter extends RecyclerView.Adapter<CategoryAdapter.ViewHolder> {
-    private ArrayList<CategoryDomain> items;
+    public interface OnCategoryClickListener {
+        void onCategoryClick(String categoryTitle);
+    }
+
+    private final ArrayList<CategoryDomain> items;
+    private final OnCategoryClickListener listener;
     private Context context;
 
-    public CategoryAdapter(ArrayList<CategoryDomain> items) {
+    public CategoryAdapter(ArrayList<CategoryDomain> items, OnCategoryClickListener listener) {
         this.items = items;
+        this.listener = listener;
     }
 
 
@@ -32,10 +38,17 @@ public class CategoryAdapter extends RecyclerView.Adapter<CategoryAdapter.ViewHo
 
     @Override
     public void onBindViewHolder(@NonNull CategoryAdapter.ViewHolder holder, int position) {
-        holder.binding.titleTxt.setText(items.get(position).getTitle());
+        CategoryDomain category = items.get(position);
+        holder.binding.titleTxt.setText(category.getTitle());
         Glide.with(context)
-                .load(items.get(position).getPicUrl())
+                .load(category.getPicUrl())
                 .into(holder.binding.pic);
+
+        holder.itemView.setOnClickListener(v -> {
+            if (listener != null) {
+                listener.onCategoryClick(category.getTitle());
+            }
+        });
     }
 
     @Override

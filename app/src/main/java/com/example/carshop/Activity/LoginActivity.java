@@ -11,6 +11,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.example.carshop.Data.UserDataRepository;
 import com.example.carshop.R;
 import com.google.android.gms.tasks.OnCompleteListener;
 import com.google.android.gms.tasks.Task;
@@ -39,7 +40,7 @@ public class LoginActivity extends AppCompatActivity {
         userEdt = findViewById(R.id.editTextText);
         passEdt = findViewById(R.id.editTextTextPassword);
         loginBtn = findViewById(R.id.loginBtn);
-        signupBtn = findViewById(R.id.textView4);
+        signupBtn = findViewById(R.id.signupTxt);
         forgotPasswordBtn = findViewById(R.id.forgotPasswordBtn);
     }
 
@@ -55,6 +56,7 @@ public class LoginActivity extends AppCompatActivity {
                         @Override
                         public void onComplete(@NonNull Task<AuthResult> task) {
                             if (task.isSuccessful()) {
+                                UserDataRepository.startSync();
                                 startActivity(new Intent(LoginActivity.this, MainActivity.class));
                             } else {
                                 Toast.makeText(LoginActivity.this, "Authentication failed.", Toast.LENGTH_SHORT).show();

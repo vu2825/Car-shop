@@ -63,14 +63,14 @@
                         app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintTop_toBottomOf="@+id/backBtn"
-                        app:srcCompat="@drawable/profile" />
+                        app:srcCompat="@drawable/profile_icon" />
 
                     <TextView
                         android:id="@+id/userNameTxt"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:text="Alex Johnson"
+                        android:text="User"
                         android:textColor="@color/black"
                         android:textSize="22sp"
                         android:textStyle="bold"
@@ -131,94 +131,7 @@
                             android:layout_height="match_parent"
                             android:layout_marginStart="16dp"
                             android:layout_marginEnd="16dp"
-                            android:orientation="horizontal">
-
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="match_parent"
-                                android:layout_gravity="center"
-
-
-                                android:layout_weight="0.333"
-                                android:background="@drawable/grey_bg"
-                                android:orientation="vertical">
-
-                                <ImageView
-                                    android:id="@+id/imageView11"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:layout_margin="8dp"
-                                    app:srcCompat="@drawable/maintain" />
-
-                                <TextView
-                                    android:id="@+id/textView12"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:layout_margin="8dp"
-                                    android:text="Maintain"
-                                    android:textAlignment="center"
-                                    android:textColor="@color/black"
-                                    android:textSize="16dp" />
-                            </LinearLayout>
-
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="match_parent"
-                                android:layout_gravity="center"
-
-
-                                android:layout_marginStart="16dp"
-                                android:layout_marginEnd="16dp"
-                                android:layout_weight="0.333"
-                                android:background="@drawable/grey_bg"
-                                android:orientation="vertical">
-
-                                <ImageView
-
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:layout_margin="8dp"
-                                    app:srcCompat="@drawable/autopart" />
-
-                                <TextView
-
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:layout_margin="8dp"
-                                    android:text="Auto Parts"
-                                    android:textAlignment="center"
-                                    android:textColor="@color/black"
-                                    android:textSize="16dp" />
-                            </LinearLayout>
-
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="100dp"
-                                android:layout_gravity="center"
-
-
-                                android:layout_weight="0.333"
-                                android:background="@drawable/grey_bg"
-                                android:orientation="vertical">
-
-                                <ImageView
-
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:layout_margin="8dp"
-                                    app:srcCompat="@drawable/drivingskill" />
-
-                                <TextView
-
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:layout_margin="8dp"
-                                    android:text="Driving skill"
-                                    android:textAlignment="center"
-                                    android:textColor="@color/black"
-                                    android:textSize="16dp" />
-                            </LinearLayout>
-                        </LinearLayout>
+                            android:orientation="horizontal"/>
 
                         <androidx.constraintlayout.widget.ConstraintLayout
                             android:id="@+id/editProfileSection"
@@ -226,7 +139,6 @@
                             android:background="@drawable/grey_bg_corner"
                             android:layout_marginEnd="16dp"
                             android:layout_marginStart="16dp"
-                            android:layout_marginTop="24dp"
                             android:layout_height="60dp">
 
                             <ImageView
@@ -251,66 +163,133 @@
                                 app:layout_constraintStart_toEndOf="@+id/imageView12"
                                 app:layout_constraintTop_toTopOf="@+id/imageView12" />
                         </androidx.constraintlayout.widget.ConstraintLayout>
-                        <androidx.constraintlayout.widget.ConstraintLayout
-                            android:layout_width="match_parent"
-                            android:background="@drawable/grey_bg_corner"
-                            android:layout_marginEnd="16dp"
-                            android:layout_marginStart="16dp"
-                            android:layout_marginTop="16dp"
-                            android:layout_height="60dp">
 
-                            <ImageView
-                                android:id="@+id/imageView121"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="12dp"
-                                app:layout_constraintBottom_toBottomOf="parent"
-                                app:layout_constraintStart_toStartOf="parent"
-                                app:layout_constraintTop_toTopOf="parent"
-                                app:srcCompat="@drawable/contact" />
+                        <LinearLayout
+                            android:id="@+id/profileDetailsSection"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="16dp"
+                            android:layout_marginTop="24dp"
+                            android:layout_marginEnd="16dp"
+                            android:orientation="vertical"
+                            android:background="@drawable/grey_bg_corner"
+                            android:padding="16dp">
 
                             <TextView
-                                android:id="@+id/textView141"
+                                android:id="@+id/profileDetailNameLabel"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_marginStart="16dp"
-                                android:text="Contact Support"
-                                android:textColor="@color/black"
+                                android:text="Name:"
                                 android:textStyle="bold"
-                                app:layout_constraintBottom_toBottomOf="@+id/imageView121"
-                                app:layout_constraintStart_toEndOf="@+id/imageView121"
-                                app:layout_constraintTop_toTopOf="@+id/imageView121" />
-                        </androidx.constraintlayout.widget.ConstraintLayout>
-                        <androidx.constraintlayout.widget.ConstraintLayout
-                            android:layout_width="match_parent"
-                            android:background="@drawable/grey_bg_corner"
-                            android:layout_marginEnd="16dp"
-                            android:layout_marginStart="16dp"
-                            android:layout_marginTop="16dp"
-                            android:layout_height="60dp">
-
-                            <ImageView
-                                android:id="@+id/imageView122"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="12dp"
-                                app:layout_constraintBottom_toBottomOf="parent"
-                                app:layout_constraintStart_toStartOf="parent"
-                                app:layout_constraintTop_toTopOf="parent"
-                                app:srcCompat="@drawable/social" />
+                                android:textColor="@color/black"
+                                android:textSize="14sp" />
 
                             <TextView
-                                android:id="@+id/textView142"
+                                android:id="@+id/profileDetailNameTxt"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:layout_marginBottom="16dp"
+                                android:text="Not set"
+                                android:textColor="@color/black"
+                                android:textSize="16sp" />
+
+                            <TextView
+                                android:id="@+id/profileDetailEmailLabel"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_marginStart="16dp"
-                                android:text="Social Media Link"
-                                android:textColor="@color/black"
+                                android:text="Email:"
                                 android:textStyle="bold"
-                                app:layout_constraintBottom_toBottomOf="@+id/imageView122"
-                                app:layout_constraintStart_toEndOf="@+id/imageView122"
-                                app:layout_constraintTop_toTopOf="@+id/imageView122" />
-                        </androidx.constraintlayout.widget.ConstraintLayout>
+                                android:textColor="@color/black"
+                                android:textSize="14sp" />
+
+                            <TextView
+                                android:id="@+id/profileDetailEmailTxt"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:layout_marginBottom="16dp"
+                                android:text="Not set"
+                                android:textColor="@color/black"
+                                android:textSize="16sp" />
+
+                            <TextView
+                                android:id="@+id/profileDetailPhoneLabel"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Contact number:"
+                                android:textStyle="bold"
+                                android:textColor="@color/black"
+                                android:textSize="14sp" />
+
+                            <TextView
+                                android:id="@+id/profileDetailPhoneTxt"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:layout_marginBottom="16dp"
+                                android:text="Not set"
+                                android:textColor="@color/black"
+                                android:textSize="16sp" />
+
+                            <TextView
+                                android:id="@+id/profileDetailDobLabel"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="DOB:"
+                                android:textStyle="bold"
+                                android:textColor="@color/black"
+                                android:textSize="14sp" />
+
+                            <TextView
+                                android:id="@+id/profileDetailDobTxt"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:layout_marginBottom="16dp"
+                                android:text="Not set"
+                                android:textColor="@color/black"
+                                android:textSize="16sp" />
+
+                            <TextView
+                                android:id="@+id/profileDetailGenderLabel"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Gender:"
+                                android:textStyle="bold"
+                                android:textColor="@color/black"
+                                android:textSize="14sp" />
+
+                            <TextView
+                                android:id="@+id/profileDetailGenderTxt"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:layout_marginBottom="16dp"
+                                android:text="Not set"
+                                android:textColor="@color/black"
+                                android:textSize="16sp" />
+
+                            <TextView
+                                android:id="@+id/profileDetailLocationLabel"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Location:"
+                                android:textStyle="bold"
+                                android:textColor="@color/black"
+                                android:textSize="14sp" />
+
+                            <TextView
+                                android:id="@+id/profileDetailLocationTxt"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:layout_marginBottom="8dp"
+                                android:text="Not set"
+                                android:textColor="@color/black"
+                                android:textSize="16sp" />
+
+                        </LinearLayout>
 
                         <androidx.appcompat.widget.AppCompatButton
                             android:id="@+id/logoutBtn"

@@ -10,6 +10,7 @@ import com.example.carshop.Data.UserDataRepository;
 import com.example.carshop.Manager.CartManager;
 import com.example.carshop.Domain.CartDomain;
 import com.example.carshop.Manager.FavoritesManager;
+import com.bumptech.glide.Glide;
 import com.example.carshop.Domain.UserProfile;
 import com.example.carshop.R;
 import com.example.carshop.databinding.ActivityProfileBinding;
@@ -174,6 +175,19 @@ public class ProfileActivity extends BaseActivity {
                     } else {
                         binding.profileDetailLocationTxt.setText("Not set");
                     }
+                    
+                    // Load profile picture
+                    String profilePictureUrl = profile.getProfilePictureUrl();
+                    if (profilePictureUrl != null && !profilePictureUrl.isEmpty()) {
+                        Glide.with(ProfileActivity.this)
+                                .load(profilePictureUrl)
+                                .placeholder(R.drawable.profile_icon)
+                                .error(R.drawable.profile_icon)
+                                .circleCrop()
+                                .into(binding.imageView8);
+                    } else {
+                        binding.imageView8.setImageResource(R.drawable.profile_icon);
+                    }
                 } else {
                     binding.userNameTxt.setText("New user");
                     binding.userPhoneTxt.setText("No phone on file");
@@ -187,6 +201,7 @@ public class ProfileActivity extends BaseActivity {
                     binding.profileDetailDobTxt.setText("Not set");
                     binding.profileDetailGenderTxt.setText("Not set");
                     binding.profileDetailLocationTxt.setText("Not set");
+                    binding.imageView8.setImageResource(R.drawable.profile_icon);
                 }
             }
 

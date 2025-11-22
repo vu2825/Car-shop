@@ -1,7 +1,8 @@
 package com.example.carshop.Activity;
 
 import android.app.DatePickerDialog;
-import android.content.Intent;
+import android.content.Context;
+import android.net.Uri;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.MotionEvent;
@@ -9,25 +10,46 @@ import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 
+import com.bumptech.glide.Glide;
 import com.example.carshop.Domain.UserProfile;
 import com.example.carshop.R;
 import com.example.carshop.databinding.ActivityEditProfileBinding;
+import com.google.android.gms.tasks.OnCompleteListener;
+import com.google.android.gms.tasks.OnFailureListener;
+import com.google.android.gms.tasks.OnSuccessListener;
+import com.google.android.gms.tasks.Task;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.ValueEventListener;
+import com.google.firebase.storage.FirebaseStorage;
+import com.google.firebase.storage.StorageReference;
+import com.google.firebase.storage.UploadTask;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.util.Calendar;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class EditProfileActivity extends BaseActivity {
 
     private ActivityEditProfileBinding binding;
     private FirebaseAuth auth;
     private DatabaseReference userRef;
+    private StorageReference storageRef;
+    private ActivityResultLauncher<String> imagePickerLauncher;
+    private Uri selectedImageUri;
+    private String currentProfilePictureUrl;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -43,11 +65,36 @@ public class EditProfileActivity extends BaseActivity {
         }
 
         userRef = database.getReference("users").child(currentUser.getUid());
+        storageRef = FirebaseStorage.getInstance().getReference();
 
+        setupImagePicker();
         setupGenderSpinner();
         setupDobPicker();
         loadUserProfile();
         setupClickListeners();
+    }
+
+    private void setupImagePicker() {
+        imagePickerLauncher = registerForActivityResult(
+                new ActivityResultContracts.GetContent(),
+                uri -> {
+                    if (uri != null) {
+                        selectedImageUri = uri;
+
+                        // Load ảnh trực tiếp bằng Glide để tránh lỗi Bitmap
+                        Glide.with(this)
+                                .load(uri)
+                                .placeholder(R.drawable.profile_icon)
+                                .error(R.drawable.profile_icon)
+                                .circleCrop()
+                                .into(binding.profilePictureImageView);
+                    }
+                }
+        );
+
+        binding.profilePictureImageView.setOnClickListener(v -> imagePickerLauncher.launch("image/*"));
+        binding.editProfilePictureIcon.setOnClickListener(v -> imagePickerLauncher.launch("image/*"));
+        binding.changePictureText.setOnClickListener(v -> imagePickerLauncher.launch("image/*"));
     }
 
     private void setupGenderSpinner() {
@@ -61,20 +108,15 @@ public class EditProfileActivity extends BaseActivity {
     }
 
     private void setupDobPicker() {
-        binding.dobInput.setOnTouchListener(new View.OnTouchListener() {
-            @Override
-            public boolean onTouch(View v, MotionEvent event) {
-                if (event.getAction() == MotionEvent.ACTION_UP) {
-                    // Check if the click was on the calendar icon (drawableEnd)
-                    if (binding.dobInput.getCompoundDrawables()[2] != null) {
-                        if (event.getRawX() >= (binding.dobInput.getRight() - binding.dobInput.getCompoundDrawables()[2].getBounds().width())) {
-                            showDatePicker();
-                            return true;
-                        }
-                    }
+        binding.dobInput.setOnTouchListener((v, event) -> {
+            if (event.getAction() == MotionEvent.ACTION_UP) {
+                if (binding.dobInput.getCompoundDrawables()[2] != null &&
+                        event.getRawX() >= (binding.dobInput.getRight() - binding.dobInput.getCompoundDrawables()[2].getBounds().width())) {
+                    showDatePicker();
+                    return true;
                 }
-                return false;
             }
+            return false;
         });
     }
 
@@ -84,20 +126,16 @@ public class EditProfileActivity extends BaseActivity {
         int month = calendar.get(Calendar.MONTH);
         int day = calendar.get(Calendar.DAY_OF_MONTH);
 
-        // If there's an existing date, parse it to set initial values
         String existingDate = binding.dobInput.getText().toString().trim();
         if (!TextUtils.isEmpty(existingDate)) {
             try {
-                // Parse format: DD/MM/YYYY
                 String[] parts = existingDate.split("/");
                 if (parts.length == 3) {
                     day = Integer.parseInt(parts[0]);
-                    month = Integer.parseInt(parts[1]) - 1; // Calendar months are 0-based
+                    month = Integer.parseInt(parts[1]) - 1;
                     year = Integer.parseInt(parts[2]);
                 }
-            } catch (Exception e) {
-                // If parsing fails, use current date
-            }
+            } catch (Exception ignored) {}
         }
 
         DatePickerDialog datePickerDialog = new DatePickerDialog(
@@ -116,16 +154,14 @@ public class EditProfileActivity extends BaseActivity {
         if (currentUser != null && currentUser.getEmail() != null) {
             binding.emailInput.setText(currentUser.getEmail());
         }
-        
+
         userRef.addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
                 UserProfile profile = snapshot.getValue(UserProfile.class);
                 if (profile != null) {
                     binding.fullNameInput.setText(profile.getFullName() != null ? profile.getFullName() : "");
-                    if (profile.getEmail() != null && !profile.getEmail().isEmpty()) {
-                        binding.emailInput.setText(profile.getEmail());
-                    }
+                    binding.emailInput.setText(profile.getEmail() != null ? profile.getEmail() : "");
                     binding.phoneInput.setText(profile.getPhoneNumber() != null ? profile.getPhoneNumber() : "");
                     binding.dobInput.setText(profile.getDob() != null ? profile.getDob() : "");
                     if (profile.getGender() != null && !profile.getGender().isEmpty()) {
@@ -138,6 +174,18 @@ public class EditProfileActivity extends BaseActivity {
                         }
                     }
                     binding.locationInput.setText(profile.getLocation() != null ? profile.getLocation() : "");
+
+                    currentProfilePictureUrl = profile.getProfilePictureUrl();
+                    if (currentProfilePictureUrl != null && !currentProfilePictureUrl.isEmpty()) {
+                        Glide.with(EditProfileActivity.this)
+                                .load(currentProfilePictureUrl)
+                                .placeholder(R.drawable.profile_icon)
+                                .error(R.drawable.profile_icon)
+                                .circleCrop()
+                                .into(binding.profilePictureImageView);
+                    } else {
+                        binding.profilePictureImageView.setImageResource(R.drawable.profile_icon);
+                    }
                 }
             }
 
@@ -173,13 +221,132 @@ public class EditProfileActivity extends BaseActivity {
             return;
         }
 
-        UserProfile profile = new UserProfile(fullName, email, phone, dob, gender, location);
-        userRef.setValue(profile).addOnCompleteListener(task -> {
-            if (task.isSuccessful()) {
-                Toast.makeText(this, "Profile updated", Toast.LENGTH_SHORT).show();
-                finish();
-            } else {
-                Toast.makeText(this, "Failed to update profile", Toast.LENGTH_SHORT).show();
+        if (selectedImageUri != null) {
+            uploadProfilePicture(currentUser.getUid(), fullName, email, phone, dob, gender, location);
+        } else {
+            UserProfile profile = new UserProfile(fullName, email, phone, dob, gender, location, currentProfilePictureUrl);
+            userRef.setValue(profile).addOnCompleteListener(task -> {
+                if (task.isSuccessful()) {
+                    Toast.makeText(this, "Profile updated", Toast.LENGTH_SHORT).show();
+                    finish();
+                } else {
+                    Toast.makeText(this, "Failed to update profile", Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
+    }
+
+    private void uploadProfilePicture(String userId, String fullName, String email, String phone, String dob, String gender, String location) {
+        if (selectedImageUri == null) {
+            Toast.makeText(this, "No image selected", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        StorageReference profilePictureRef = storageRef.child("profile_pictures").child(userId + ".jpg");
+
+        // Check if URI is from internet (http/https)
+        String uriString = selectedImageUri.toString();
+        if (uriString.startsWith("http://") || uriString.startsWith("https://")) {
+            // Download image from internet first, then upload
+            downloadAndUploadImage(userId, selectedImageUri, fullName, email, phone, dob, gender, location, profilePictureRef);
+        } else {
+            // Local file URI, use putFile directly
+            uploadLocalImage(profilePictureRef, fullName, email, phone, dob, gender, location);
+        }
+    }
+
+    private void uploadLocalImage(StorageReference profilePictureRef, String fullName, String email, String phone, String dob, String gender, String location) {
+        profilePictureRef.putFile(selectedImageUri)
+                .addOnSuccessListener(taskSnapshot ->
+                        profilePictureRef.getDownloadUrl().addOnSuccessListener(downloadUri -> {
+                            String profilePictureUrl = downloadUri.toString();
+                            UserProfile profile = new UserProfile(fullName, email, phone, dob, gender, location, profilePictureUrl);
+                            userRef.setValue(profile).addOnCompleteListener(task -> {
+                                if (task.isSuccessful()) {
+                                    Toast.makeText(EditProfileActivity.this, "Profile updated", Toast.LENGTH_SHORT).show();
+                                    finish();
+                                } else {
+                                    Toast.makeText(EditProfileActivity.this, "Failed to update profile", Toast.LENGTH_SHORT).show();
+                                }
+                            });
+                        }).addOnFailureListener(e -> {
+                            e.printStackTrace();
+                            Toast.makeText(EditProfileActivity.this, "Failed to get image URL: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                        })
+                )
+                .addOnFailureListener(e -> {
+                    e.printStackTrace();
+                    Toast.makeText(EditProfileActivity.this, "Failed to upload image: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                });
+    }
+
+    private void downloadAndUploadImage(String userId, Uri imageUrl, String fullName, String email, String phone, String dob, String gender, String location, StorageReference profilePictureRef) {
+        Toast.makeText(this, "Downloading image...", Toast.LENGTH_SHORT).show();
+
+        ExecutorService executor = Executors.newSingleThreadExecutor();
+        executor.execute(() -> {
+            try {
+                URL url = new URL(imageUrl.toString());
+                HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+                connection.setDoInput(true);
+                connection.connect();
+                InputStream input = connection.getInputStream();
+
+                // Save to temporary file
+                File tempFile = new File(getCacheDir(), "temp_profile_" + userId + ".jpg");
+                FileOutputStream output = new FileOutputStream(tempFile);
+
+                byte[] buffer = new byte[4096];
+                int bytesRead;
+                while ((bytesRead = input.read(buffer)) != -1) {
+                    output.write(buffer, 0, bytesRead);
+                }
+                output.close();
+                input.close();
+                connection.disconnect();
+
+                // Upload the downloaded file to Firebase Storage
+                Uri localUri = Uri.fromFile(tempFile);
+                runOnUiThread(() -> {
+                    profilePictureRef.putFile(localUri)
+                            .addOnSuccessListener(taskSnapshot ->
+                                    profilePictureRef.getDownloadUrl().addOnSuccessListener(downloadUri -> {
+                                        String profilePictureUrl = downloadUri.toString();
+                                        UserProfile profile = new UserProfile(fullName, email, phone, dob, gender, location, profilePictureUrl);
+                                        userRef.setValue(profile).addOnCompleteListener(task -> {
+                                            // Delete temporary file
+                                            if (tempFile.exists()) {
+                                                tempFile.delete();
+                                            }
+                                            if (task.isSuccessful()) {
+                                                Toast.makeText(EditProfileActivity.this, "Profile updated", Toast.LENGTH_SHORT).show();
+                                                finish();
+                                            } else {
+                                                Toast.makeText(EditProfileActivity.this, "Failed to update profile", Toast.LENGTH_SHORT).show();
+                                            }
+                                        });
+                                    }).addOnFailureListener(e -> {
+                                        if (tempFile.exists()) {
+                                            tempFile.delete();
+                                        }
+                                        e.printStackTrace();
+                                        Toast.makeText(EditProfileActivity.this, "Failed to get image URL: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                                    })
+                            )
+                            .addOnFailureListener(e -> {
+                                if (tempFile.exists()) {
+                                    tempFile.delete();
+                                }
+                                e.printStackTrace();
+                                Toast.makeText(EditProfileActivity.this, "Failed to upload image: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                            });
+                });
+
+            } catch (Exception e) {
+                e.printStackTrace();
+                runOnUiThread(() -> {
+                    Toast.makeText(EditProfileActivity.this, "Failed to download image: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                });
             }
         });
     }

@@ -1,6 +1,9 @@
 package com.example.carshop.Activity;
 
+import android.app.AlertDialog;
 import android.content.Intent;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -22,6 +25,7 @@ import com.example.carshop.Domain.CategoryDomain;
 import com.example.carshop.Manager.FavoritesManager;
 import com.example.carshop.R;
 import com.example.carshop.databinding.ActivityMainBinding;
+import com.bumptech.glide.Glide;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.database.DataSnapshot;
@@ -81,14 +85,14 @@ public class MainActivity extends BaseActivity {
         binding.homeBtn.setOnClickListener(v -> {
             // Already on main page
         });
-        
+
         // Favorites button (btn_2)
         binding.favoritesBtn.setOnClickListener(v -> startActivity(new Intent(MainActivity.this, FavoritesActivity.class)));
-        
+
         binding.profileBtn.setOnClickListener(v -> startActivity(new Intent(MainActivity.this, ProfileActivity.class)));
         binding.cartBtn.setOnClickListener(v -> startActivity(new Intent(MainActivity.this, CartActivity.class)));
     }
-    
+
     private void updateFavoritesIcon() {
         FavoritesManager favoritesManager = FavoritesManager.getInstance();
         int count = favoritesManager.getCount();
@@ -178,7 +182,8 @@ public class MainActivity extends BaseActivity {
     private void setupSearchAndFilters() {
         binding.editTextText.addTextChangedListener(new TextWatcher() {
             @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
 
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
@@ -187,7 +192,8 @@ public class MainActivity extends BaseActivity {
             }
 
             @Override
-            public void afterTextChanged(Editable s) {}
+            public void afterTextChanged(Editable s) {
+            }
         });
 
         binding.imageView4.setOnClickListener(v -> showFilterDialog());
@@ -207,22 +213,24 @@ public class MainActivity extends BaseActivity {
 
     private void showFilterDialog() {
         View dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_filter, null);
+
+        // Lấy các ô input
         EditText minPriceInput = dialogView.findViewById(R.id.minPriceInput);
         EditText maxPriceInput = dialogView.findViewById(R.id.maxPriceInput);
         EditText minSpeedInput = dialogView.findViewById(R.id.minSpeedInput);
         EditText minEngineInput = dialogView.findViewById(R.id.minEngineInput);
         EditText minSeatInput = dialogView.findViewById(R.id.minSeatInput);
 
+        // Set giá trị nếu có
         if (minPriceFilter != null) minPriceInput.setText(String.valueOf(minPriceFilter));
         if (maxPriceFilter != null) maxPriceInput.setText(String.valueOf(maxPriceFilter));
         if (minSpeedFilter != null) minSpeedInput.setText(String.valueOf(minSpeedFilter));
         if (minEngineOutputFilter != null) minEngineInput.setText(String.valueOf(minEngineOutputFilter));
         if (minSeatFilter != null) minSeatInput.setText(String.valueOf(minSeatFilter));
 
-        new androidx.appcompat.app.AlertDialog.Builder(this)
-                .setTitle("Filter cars")
-                .setView(dialogView)
-                .setPositiveButton("Apply", (dialog, which) -> {
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setView(dialogView)        // ❗ không dùng setTitle nữa
+                .setPositiveButton("Apply", (d, w) -> {
                     minPriceFilter = parseDoubleOrNull(minPriceInput.getText().toString());
                     maxPriceFilter = parseDoubleOrNull(maxPriceInput.getText().toString());
                     minSpeedFilter = parseDoubleOrNull(minSpeedInput.getText().toString());
@@ -231,7 +239,7 @@ public class MainActivity extends BaseActivity {
                     applyFilters();
                 })
                 .setNegativeButton("Cancel", null)
-                .setNeutralButton("Clear", (dialog, which) -> {
+                .setNeutralButton("Clear", (d, w) -> {
                     minPriceFilter = null;
                     maxPriceFilter = null;
                     minSpeedFilter = null;
@@ -239,8 +247,31 @@ public class MainActivity extends BaseActivity {
                     minSeatFilter = null;
                     applyFilters();
                 })
-                .show();
+                .create();
+
+        dialog.setOnShowListener(d -> {
+            // Apply - đen trắng
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                    .setBackgroundColor(Color.parseColor("#000000"));
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                    .setTextColor(Color.WHITE);
+
+            // Cancel - xám
+            dialog.getButton(AlertDialog.BUTTON_NEGATIVE)
+                    .setTextColor(Color.parseColor("#666666"));
+
+            // Clear - đỏ
+            dialog.getButton(AlertDialog.BUTTON_NEUTRAL)
+                    .setTextColor(Color.parseColor("#E53935"));
+        });
+
+        dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+
+        dialog.show();
+
     }
+
+
 
     private void applyFilters() {
         if (carsAdapter == null) {
@@ -319,7 +350,7 @@ public class MainActivity extends BaseActivity {
     private void loadUserHeader(FirebaseUser currentUser) {
         // Set initial value to "User" instead of email
         binding.userNameHeader.setText("User");
-        
+
         profileListener = new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
@@ -333,6 +364,18 @@ public class MainActivity extends BaseActivity {
                 } else {
                     // Priority 3: Show generic "User" if no name available
                     binding.userNameHeader.setText("User");
+                }
+                
+                // Load profile picture
+                if (profile != null && profile.getProfilePictureUrl() != null && !profile.getProfilePictureUrl().isEmpty()) {
+                    Glide.with(MainActivity.this)
+                            .load(profile.getProfilePictureUrl())
+                            .placeholder(R.drawable.profile_icon)
+                            .error(R.drawable.profile_icon)
+                            .circleCrop()
+                            .into(binding.imageView2);
+                } else {
+                    binding.imageView2.setImageResource(R.drawable.profile_icon);
                 }
             }
 

@@ -7,6 +7,7 @@ public class UserProfile {
     private String dob;
     private String gender;
     private String location;
+    private String profilePictureUrl;
 
     public UserProfile() {
         // Needed for Firebase
@@ -19,6 +20,16 @@ public class UserProfile {
         this.dob = dob;
         this.gender = gender;
         this.location = location;
+    }
+
+    public UserProfile(String fullName, String email, String phoneNumber, String dob, String gender, String location, String profilePictureUrl) {
+        this.fullName = fullName;
+        this.email = email;
+        this.phoneNumber = phoneNumber;
+        this.dob = dob;
+        this.gender = gender;
+        this.location = location;
+        this.profilePictureUrl = profilePictureUrl;
     }
 
     public String getFullName() {
@@ -67,5 +78,13 @@ public class UserProfile {
 
     public void setLocation(String location) {
         this.location = location;
+    }
+
+    public String getProfilePictureUrl() {
+        return profilePictureUrl;
+    }
+
+    public void setProfilePictureUrl(String profilePictureUrl) {
+        this.profilePictureUrl = profilePictureUrl;
     }
 }

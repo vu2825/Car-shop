@@ -45,6 +45,7 @@ dependencies {
     implementation(libs.constraintlayout)
     implementation(libs.firebase.database)
     implementation(libs.firebase.auth)
+    implementation("com.google.firebase:firebase-storage")
     implementation(libs.firebase.appcheck.playintegrity)
     implementation(libs.recyclerview)
     implementation("com.github.bumptech.glide:glide:4.12.0")

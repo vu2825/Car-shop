@@ -81,9 +81,9 @@ public class DetailActivity extends BaseActivity {
     private void updateFavoriteIcon() {
         if (object == null) return;
         if (favoritesManager != null && favoritesManager.isFavorite(object)) {
-            binding.imageView7.setImageResource(R.drawable.favo);
+            binding.imageView7.setImageResource(R.drawable.read_heart);
         } else {
-            binding.imageView7.setImageResource(R.drawable.fav_icon);
+            binding.imageView7.setImageResource(R.drawable.white_heart);
         }
     }
 

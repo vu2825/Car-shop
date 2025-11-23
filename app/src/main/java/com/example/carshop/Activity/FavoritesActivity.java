@@ -163,4 +163,3 @@ public class FavoritesActivity extends BaseActivity implements FavoritesManager.
         }
     }
 }
-

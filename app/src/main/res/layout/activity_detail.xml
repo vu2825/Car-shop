@@ -67,7 +67,7 @@
                         app:layout_constraintBottom_toBottomOf="@+id/backBtn"
                         app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintTop_toTopOf="@+id/backBtn"
-                        app:srcCompat="@drawable/fav_icon" />
+                        app:srcCompat="@drawable/white_heart" />
 
                     <ImageView
                         android:id="@+id/pic"

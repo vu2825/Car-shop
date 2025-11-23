@@ -3,6 +3,8 @@ package com.example.carshop.Activity;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
+import android.view.animation.Animation;
+import android.view.animation.AnimationUtils;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
@@ -48,6 +50,8 @@ public class LoginActivity extends AppCompatActivity {
         loginBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                Animation flash = AnimationUtils.loadAnimation(LoginActivity.this, R.anim.flash);
+                v.startAnimation(flash);
                 String email = userEdt.getText().toString().trim();
                 String password = passEdt.getText().toString();
 
@@ -69,12 +73,17 @@ public class LoginActivity extends AppCompatActivity {
             }
         });
 
-        forgotPasswordBtn.setOnClickListener(v ->
-                startActivity(new Intent(LoginActivity.this, ResetPasswordActivity.class)));
+        forgotPasswordBtn.setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(LoginActivity.this, R.anim.flash);
+            v.startAnimation(flash);
+            startActivity(new Intent(LoginActivity.this, ResetPasswordActivity.class));
+        });
 
         signupBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                Animation flash = AnimationUtils.loadAnimation(LoginActivity.this, R.anim.flash);
+                v.startAnimation(flash);
                 startActivity(new Intent(LoginActivity.this, SignupActivity.class));
             }
         });

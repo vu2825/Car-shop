@@ -5,6 +5,8 @@ import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.Patterns;
 import android.view.View;
+import android.view.animation.Animation;
+import android.view.animation.AnimationUtils;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
@@ -53,6 +55,8 @@ public class SignupActivity extends AppCompatActivity {
         signupBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                Animation flash = AnimationUtils.loadAnimation(SignupActivity.this, R.anim.flash);
+                v.startAnimation(flash);
                 attemptSignup();
             }
         });
@@ -60,6 +64,8 @@ public class SignupActivity extends AppCompatActivity {
         loginBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                Animation flash = AnimationUtils.loadAnimation(SignupActivity.this, R.anim.flash);
+                v.startAnimation(flash);
                 startActivity(new Intent(SignupActivity.this, LoginActivity.class));
             }
         });

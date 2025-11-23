@@ -2,7 +2,8 @@ package com.example.carshop.Activity;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.View;
+import android.view.animation.Animation;
+import android.view.animation.AnimationUtils;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.AppCompatButton;
@@ -27,8 +28,16 @@ public class IntroActivity extends AppCompatActivity {
     }
 
     private void setVariable() {
-        loginBtn.setOnClickListener(v -> startActivity(new Intent(IntroActivity.this, LoginActivity.class)));
+        loginBtn.setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(IntroActivity.this, R.anim.flash);
+            v.startAnimation(flash);
+            startActivity(new Intent(IntroActivity.this, LoginActivity.class));
+        });
 
-        signupBtn.setOnClickListener(v -> startActivity(new Intent(IntroActivity.this, SignupActivity.class)));
+        signupBtn.setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(IntroActivity.this, R.anim.flash);
+            v.startAnimation(flash);
+            startActivity(new Intent(IntroActivity.this, SignupActivity.class));
+        });
     }
 }

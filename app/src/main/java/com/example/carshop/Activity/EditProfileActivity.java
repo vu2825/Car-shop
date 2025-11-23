@@ -7,6 +7,8 @@ import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.animation.Animation;
+import android.view.animation.AnimationUtils;
 import android.widget.ArrayAdapter;
 import android.widget.Toast;
 
@@ -92,9 +94,21 @@ public class EditProfileActivity extends BaseActivity {
                 }
         );
 
-        binding.profilePictureImageView.setOnClickListener(v -> imagePickerLauncher.launch("image/*"));
-        binding.editProfilePictureIcon.setOnClickListener(v -> imagePickerLauncher.launch("image/*"));
-        binding.changePictureText.setOnClickListener(v -> imagePickerLauncher.launch("image/*"));
+        binding.profilePictureImageView.setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            v.startAnimation(flash);
+            imagePickerLauncher.launch("image/*");
+        });
+        binding.editProfilePictureIcon.setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            v.startAnimation(flash);
+            imagePickerLauncher.launch("image/*");
+        });
+        binding.changePictureText.setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            v.startAnimation(flash);
+            imagePickerLauncher.launch("image/*");
+        });
     }
 
     private void setupGenderSpinner() {
@@ -197,8 +211,16 @@ public class EditProfileActivity extends BaseActivity {
     }
 
     private void setupClickListeners() {
-        binding.saveProfileBtn.setOnClickListener(v -> saveProfile());
-        binding.cancelBtn.setOnClickListener(v -> finish());
+        binding.saveProfileBtn.setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            v.startAnimation(flash);
+            saveProfile();
+        });
+        binding.cancelBtn.setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            v.startAnimation(flash);
+            finish();
+        });
     }
 
     private void saveProfile() {

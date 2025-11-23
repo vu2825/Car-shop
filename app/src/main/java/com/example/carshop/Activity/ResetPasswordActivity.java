@@ -4,6 +4,8 @@ import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.Patterns;
 import android.view.View;
+import android.view.animation.Animation;
+import android.view.animation.AnimationUtils;
 import android.widget.EditText;
 import android.widget.ProgressBar;
 import android.widget.TextView;
@@ -30,9 +32,17 @@ public class ResetPasswordActivity extends AppCompatActivity {
         emailEdt = findViewById(R.id.resetEmailEdt);
         progressBar = findViewById(R.id.resetProgress);
 
-        findViewById(R.id.sendResetBtn).setOnClickListener(v -> sendResetEmail());
+        findViewById(R.id.sendResetBtn).setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            v.startAnimation(flash);
+            sendResetEmail();
+        });
         TextView back = findViewById(R.id.backToLogin);
-        back.setOnClickListener(v -> finish());
+        back.setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            v.startAnimation(flash);
+            finish();
+        });
     }
 
     private void sendResetEmail() {

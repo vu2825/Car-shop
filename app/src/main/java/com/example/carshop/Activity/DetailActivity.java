@@ -2,6 +2,9 @@ package com.example.carshop.Activity;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.animation.Animation;
+import android.view.animation.AnimationUtils;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -17,6 +20,7 @@ import java.text.NumberFormat;
 import java.util.Locale;
 
 public class DetailActivity extends BaseActivity {
+    private ImageView backBtn;
     ActivityDetailBinding binding;
     CarDomain object;
     private FavoritesManager favoritesManager;
@@ -41,7 +45,11 @@ public class DetailActivity extends BaseActivity {
     private void setVariable() {
         favoritesManager = FavoritesManager.getInstance();
 
-        binding.backBtn.setOnClickListener(v -> finish());
+        backBtn.setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            backBtn.startAnimation(flash);
+            finish();
+        });
 
         binding.titleTxt.setText(object.getTitle());
         binding.descriptionTxt.setText(object.getDescription());
@@ -57,6 +65,9 @@ public class DetailActivity extends BaseActivity {
 
         // Buy Now button click listener
         binding.addToCartBtn.setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            v.startAnimation(flash);
+
             Intent intent = new Intent(DetailActivity.this, CartActivity.class);
             intent.putExtra("carToAdd", object);
             startActivity(intent);
@@ -64,7 +75,11 @@ public class DetailActivity extends BaseActivity {
 
         // Favorite icon click listener
         updateFavoriteIcon();
-        binding.imageView7.setOnClickListener(v -> toggleFavorite());
+        binding.imageView7.setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            v.startAnimation(flash);
+            toggleFavorite();
+        });
     }
 
     private void toggleFavorite() {
@@ -89,6 +104,9 @@ public class DetailActivity extends BaseActivity {
 
     private void setupBottomNavigation() {
         findViewById(R.id.homeBtn).setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            v.startAnimation(flash);
+
             Intent intent = new Intent(DetailActivity.this, MainActivity.class);
             intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivity(intent);
@@ -96,16 +114,25 @@ public class DetailActivity extends BaseActivity {
         });
 
         findViewById(R.id.favoritesBtn).setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            v.startAnimation(flash);
+
             Intent intent = new Intent(DetailActivity.this, FavoritesActivity.class);
             startActivity(intent);
         });
 
         findViewById(R.id.cartBtn).setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            v.startAnimation(flash);
+
             Intent intent = new Intent(DetailActivity.this, CartActivity.class);
             startActivity(intent);
         });
 
         findViewById(R.id.profileBtn).setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            v.startAnimation(flash);
+            
             Intent intent = new Intent(DetailActivity.this, ProfileActivity.class);
             startActivity(intent);
         });

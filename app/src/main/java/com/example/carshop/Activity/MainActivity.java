@@ -9,6 +9,9 @@ import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.animation.Animation;
+import android.view.animation.AnimationUtils;
+import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
 
@@ -67,7 +70,7 @@ public class MainActivity extends BaseActivity {
 
         initCategoryList();
         initPopularList();
-        bottomNavigation();
+        setupBottomNavigation();
         updateCartIcon();
         updateFavoritesIcon();
         setupSearchAndFilters();
@@ -80,17 +83,64 @@ public class MainActivity extends BaseActivity {
         updateFavoritesIcon();
     }
 
-    private void bottomNavigation() {
+    private void setupBottomNavigation() {
         // Home button (btn_1) - already on main page, do nothing
         binding.homeBtn.setOnClickListener(v -> {
             // Already on main page
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            binding.homeBtn.startAnimation(flash);
         });
 
         // Favorites button (btn_2)
-        binding.favoritesBtn.setOnClickListener(v -> startActivity(new Intent(MainActivity.this, FavoritesActivity.class)));
+        binding.favoritesBtn.setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            binding.favoritesBtn.startAnimation(flash);
 
-        binding.profileBtn.setOnClickListener(v -> startActivity(new Intent(MainActivity.this, ProfileActivity.class)));
-        binding.cartBtn.setOnClickListener(v -> startActivity(new Intent(MainActivity.this, CartActivity.class)));
+            flash.setAnimationListener(new Animation.AnimationListener() {
+                @Override public void onAnimationStart(Animation animation) {}
+
+                @Override
+                public void onAnimationEnd(Animation animation) {
+                    startActivity(new Intent(MainActivity.this, FavoritesActivity.class));
+                }
+
+                @Override public void onAnimationRepeat(Animation animation) {}
+            });
+        });
+
+        // Cart button
+        binding.cartBtn.setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            binding.cartBtn.startAnimation(flash);
+
+            flash.setAnimationListener(new Animation.AnimationListener() {
+                @Override public void onAnimationStart(Animation animation) {}
+
+                @Override
+                public void onAnimationEnd(Animation animation) {
+                    startActivity(new Intent(MainActivity.this, CartActivity.class));
+                }
+
+                @Override public void onAnimationRepeat(Animation animation) {}
+            });
+        });
+
+        // Profile button
+        binding.profileBtn.setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            binding.profileBtn.startAnimation(flash);
+
+            flash.setAnimationListener(new Animation.AnimationListener() {
+                @Override public void onAnimationStart(Animation animation) {}
+
+                @Override
+                public void onAnimationEnd(Animation animation) {
+                    startActivity(new Intent(MainActivity.this, ProfileActivity.class));
+                }
+
+                @Override public void onAnimationRepeat(Animation animation) {}
+            });
+        });
     }
 
     private void updateFavoritesIcon() {
@@ -180,6 +230,18 @@ public class MainActivity extends BaseActivity {
     }
 
     private void setupSearchAndFilters() {
+        binding.imageView2.setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            v.startAnimation(flash);
+            startActivity(new Intent(MainActivity.this, ProfileActivity.class));
+        });
+
+        binding.imageView3.setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            v.startAnimation(flash);
+            // TODO: Add notification activity
+        });
+
         binding.editTextText.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {
@@ -196,7 +258,11 @@ public class MainActivity extends BaseActivity {
             }
         });
 
-        binding.imageView4.setOnClickListener(v -> showFilterDialog());
+        binding.imageView4.setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            v.startAnimation(flash);
+            showFilterDialog();
+        });
     }
 
     private void onCategorySelected(String categoryName) {
@@ -229,7 +295,7 @@ public class MainActivity extends BaseActivity {
         if (minSeatFilter != null) minSeatInput.setText(String.valueOf(minSeatFilter));
 
         AlertDialog dialog = new AlertDialog.Builder(this)
-                .setView(dialogView)        // ❗ không dùng setTitle nữa
+                .setView(dialogView)
                 .setPositiveButton("Apply", (d, w) -> {
                     minPriceFilter = parseDoubleOrNull(minPriceInput.getText().toString());
                     maxPriceFilter = parseDoubleOrNull(maxPriceInput.getText().toString());
@@ -250,17 +316,14 @@ public class MainActivity extends BaseActivity {
                 .create();
 
         dialog.setOnShowListener(d -> {
-            // Apply - đen trắng
             dialog.getButton(AlertDialog.BUTTON_POSITIVE)
                     .setBackgroundColor(Color.parseColor("#000000"));
             dialog.getButton(AlertDialog.BUTTON_POSITIVE)
                     .setTextColor(Color.WHITE);
 
-            // Cancel - xám
             dialog.getButton(AlertDialog.BUTTON_NEGATIVE)
                     .setTextColor(Color.parseColor("#666666"));
 
-            // Clear - đỏ
             dialog.getButton(AlertDialog.BUTTON_NEUTRAL)
                     .setTextColor(Color.parseColor("#E53935"));
         });
@@ -270,8 +333,6 @@ public class MainActivity extends BaseActivity {
         dialog.show();
 
     }
-
-
 
     private void applyFilters() {
         if (carsAdapter == null) {

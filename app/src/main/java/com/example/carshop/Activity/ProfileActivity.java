@@ -86,6 +86,14 @@ public class ProfileActivity extends BaseActivity {
             Intent intent = new Intent(ProfileActivity.this, CartActivity.class);
             startActivity(intent);
         });
+
+        findViewById(R.id.historyBtn).setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            v.startAnimation(flash);
+
+            Intent intent = new Intent(ProfileActivity.this, HistoryActivity.class);
+            startActivity(intent);
+        });
         
         findViewById(R.id.profileBtn).setOnClickListener(v -> {
             // Already on profile page

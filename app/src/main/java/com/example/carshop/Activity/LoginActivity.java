@@ -19,8 +19,10 @@ import com.google.android.gms.tasks.OnCompleteListener;
 import com.google.android.gms.tasks.Task;
 import com.google.firebase.auth.AuthResult;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 
 public class LoginActivity extends AppCompatActivity {
+    private static final String ADMIN_EMAIL = "admin@gmail.com";
     private EditText userEdt, passEdt;
     private Button loginBtn;
     private TextView signupBtn;
@@ -39,8 +41,8 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     private void initView() {
-        userEdt = findViewById(R.id.editTextText);
-        passEdt = findViewById(R.id.editTextTextPassword);
+        userEdt = findViewById(R.id.emailEdt);
+        passEdt = findViewById(R.id.passwordEdt);
         loginBtn = findViewById(R.id.loginBtn);
         signupBtn = findViewById(R.id.signupTxt);
         forgotPasswordBtn = findViewById(R.id.forgotPasswordBtn);
@@ -60,8 +62,17 @@ public class LoginActivity extends AppCompatActivity {
                         @Override
                         public void onComplete(@NonNull Task<AuthResult> task) {
                             if (task.isSuccessful()) {
-                                UserDataRepository.startSync();
-                                startActivity(new Intent(LoginActivity.this, MainActivity.class));
+                                FirebaseUser firebaseUser = mAuth.getCurrentUser();
+                                if (firebaseUser != null && firebaseUser.getEmail() != null
+                                        && firebaseUser.getEmail().equalsIgnoreCase(ADMIN_EMAIL)) {
+                                    Intent intent = new Intent(LoginActivity.this, AdminActivity.class);
+                                    startActivity(intent);
+                                    finish();
+                                } else {
+                                    UserDataRepository.startSync();
+                                    startActivity(new Intent(LoginActivity.this, MainActivity.class));
+                                    finish();
+                                }
                             } else {
                                 Toast.makeText(LoginActivity.this, "Authentication failed.", Toast.LENGTH_SHORT).show();
                             }

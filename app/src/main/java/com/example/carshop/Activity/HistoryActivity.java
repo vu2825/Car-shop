@@ -1,0 +1,218 @@
+package com.example.carshop.Activity;
+
+import android.app.AlertDialog;
+import android.content.Intent;
+import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.widget.EditText;
+import android.widget.RatingBar;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.LinearLayoutManager;
+
+import com.example.carshop.Adapter.OrdersAdapter;
+import com.example.carshop.Data.OrderRepository;
+import com.example.carshop.Domain.CartDomain;
+import com.example.carshop.Domain.OrderDomain;
+import com.example.carshop.Domain.OrderStatus;
+import com.example.carshop.Manager.CartManager;
+import com.example.carshop.Manager.FavoritesManager;
+import com.example.carshop.R;
+import com.example.carshop.databinding.ActivityHistoryBinding;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.Query;
+import com.google.firebase.database.ValueEventListener;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+public class HistoryActivity extends BaseActivity implements OrdersAdapter.OnOrderActionListener {
+    private ActivityHistoryBinding binding;
+    private OrdersAdapter ordersAdapter;
+    private DatabaseReference ordersRef;
+    private ValueEventListener ordersListener;
+    private Query ordersQuery;
+    private FirebaseAuth auth;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        binding = ActivityHistoryBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
+
+        auth = FirebaseAuth.getInstance();
+        FirebaseUser currentUser = auth.getCurrentUser();
+        if (currentUser == null) {
+            redirectToLogin();
+            return;
+        }
+
+        setupRecycler();
+        binding.historyBackBtn.setOnClickListener(v -> finish());
+        setupBottomNavigation();
+        listenForOrders(currentUser.getUid());
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (ordersQuery != null && ordersListener != null) {
+            ordersQuery.removeEventListener(ordersListener);
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        updateBottomNavigationBadges();
+    }
+
+    private void setupRecycler() {
+        ordersAdapter = new OrdersAdapter(this);
+        binding.ordersRecycler.setLayoutManager(new LinearLayoutManager(this));
+        binding.ordersRecycler.setAdapter(ordersAdapter);
+    }
+
+    private void listenForOrders(String userId) {
+        binding.historyProgress.setVisibility(View.VISIBLE);
+        ordersRef = database.getReference("orders");
+        ordersQuery = ordersRef.orderByChild("userId").equalTo(userId);
+        ordersListener = new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                List<OrderDomain> orders = new ArrayList<>();
+                for (DataSnapshot child : snapshot.getChildren()) {
+                    OrderDomain order = child.getValue(OrderDomain.class);
+                    if (order != null) {
+                        orders.add(order);
+                    }
+                }
+                Collections.sort(orders, (a, b) -> Long.compare(b.getCreatedAt(), a.getCreatedAt()));
+                ordersAdapter.setItems(orders);
+                binding.historyProgress.setVisibility(View.GONE);
+                binding.historyEmptyView.setVisibility(orders.isEmpty() ? View.VISIBLE : View.GONE);
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                binding.historyProgress.setVisibility(View.GONE);
+                Toast.makeText(HistoryActivity.this, "Failed to load orders", Toast.LENGTH_SHORT).show();
+            }
+        };
+        ordersQuery.addValueEventListener(ordersListener);
+    }
+
+    private void setupBottomNavigation() {
+        findViewById(R.id.homeBtn).setOnClickListener(v -> {
+            Intent intent = new Intent(HistoryActivity.this, MainActivity.class);
+            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(intent);
+            finish();
+        });
+
+        findViewById(R.id.favoritesBtn).setOnClickListener(v -> startActivity(new Intent(HistoryActivity.this, FavoritesActivity.class)));
+        findViewById(R.id.cartBtn).setOnClickListener(v -> startActivity(new Intent(HistoryActivity.this, CartActivity.class)));
+        findViewById(R.id.historyBtn).setOnClickListener(v -> {
+            // already here
+        });
+        findViewById(R.id.profileBtn).setOnClickListener(v -> startActivity(new Intent(HistoryActivity.this, ProfileActivity.class)));
+
+        updateBottomNavigationBadges();
+    }
+
+    private void updateBottomNavigationBadges() {
+        FavoritesManager favoritesManager = FavoritesManager.getInstance();
+        CartManager cartManager = CartManager.getInstance();
+
+        TextView favoritesBadge = findViewById(R.id.favoritesBadge);
+        TextView cartBadge = findViewById(R.id.cartBadge);
+
+        if (favoritesBadge != null) {
+            int favoritesCount = favoritesManager.getCount();
+            favoritesBadge.setVisibility(favoritesCount > 0 ? View.VISIBLE : View.GONE);
+            if (favoritesCount > 0) {
+                favoritesBadge.setText(String.valueOf(favoritesCount));
+            }
+        }
+
+        if (cartBadge != null) {
+            int cartCount = 0;
+            for (CartDomain item : cartManager.getCartItems()) {
+                cartCount += item.getQuantity();
+            }
+            cartBadge.setVisibility(cartCount > 0 ? View.VISIBLE : View.GONE);
+            if (cartCount > 0) {
+                cartBadge.setText(String.valueOf(cartCount));
+            }
+        }
+    }
+
+    private void redirectToLogin() {
+        Intent intent = new Intent(HistoryActivity.this, LoginActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
+        finish();
+    }
+
+    @Override
+    public void onReviewRequested(OrderDomain order) {
+        if (order == null || order.getId() == null) return;
+        View dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_order_review, null);
+        RatingBar ratingBar = dialogView.findViewById(R.id.reviewDialogRating);
+        EditText commentInput = dialogView.findViewById(R.id.reviewDialogComment);
+
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setView(dialogView)
+                .setPositiveButton("Submit", null)
+                .setNegativeButton("Cancel", (d, w) -> d.dismiss())
+                .create();
+
+        dialog.setOnShowListener(d -> {
+            android.widget.Button submitBtn = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+            submitBtn.setOnClickListener(v -> {
+                float rating = ratingBar.getRating();
+                if (rating <= 0) {
+                    Toast.makeText(HistoryActivity.this, "Please provide a rating", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                submitBtn.setEnabled(false);
+                OrderRepository.saveReview(order.getId(), rating, commentInput.getText().toString().trim(), new OrderRepository.OrderOperationCallback() {
+                    @Override
+                    public void onSuccess() {
+                        Toast.makeText(HistoryActivity.this, "Review submitted", Toast.LENGTH_SHORT).show();
+                        dialog.dismiss();
+                    }
+
+                    @Override
+                    public void onError(String message) {
+                        submitBtn.setEnabled(true);
+                        Toast.makeText(HistoryActivity.this, "Failed: " + message, Toast.LENGTH_SHORT).show();
+                    }
+                });
+            });
+        });
+
+        dialog.show();
+    }
+
+    @Override
+    public void onBuyAgain(OrderDomain order) {
+        if (order == null || order.getItems() == null) return;
+        CartManager cartManager = CartManager.getInstance();
+        for (CartDomain item : order.getItems()) {
+            if (item.getCar() == null) continue;
+            cartManager.addToCart(item.getCar(), item.getQuantity());
+        }
+        Toast.makeText(this, "Items added to cart", Toast.LENGTH_SHORT).show();
+        startActivity(new Intent(HistoryActivity.this, CartActivity.class));
+    }
+}
+

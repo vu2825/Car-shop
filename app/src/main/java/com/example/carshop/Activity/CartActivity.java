@@ -18,12 +18,17 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.carshop.Adapter.CartAdapter;
 import android.content.Intent;
 
+import com.example.carshop.Data.OrderRepository;
 import com.example.carshop.Data.UserDataRepository;
 import com.example.carshop.Domain.CartDomain;
 import com.example.carshop.Domain.CarDomain;
+import com.example.carshop.Domain.OrderDomain;
+import com.example.carshop.Domain.OrderStatus;
 import com.example.carshop.Manager.CartManager;
 import com.example.carshop.Manager.FavoritesManager;
 import com.example.carshop.R;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 
 import java.text.NumberFormat;
 import java.util.ArrayList;
@@ -37,6 +42,8 @@ public class CartActivity extends BaseActivity implements CartManager.OnCartChan
     private CartAdapter cartAdapter;
     private ArrayList<CartDomain> cartDomains;
     private CartManager cartManager;
+    private FirebaseAuth auth;
+    private static final double DELIVERY_FEE = 10.0;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -49,6 +56,7 @@ public class CartActivity extends BaseActivity implements CartManager.OnCartChan
             return insets;
         });
 
+        auth = FirebaseAuth.getInstance();
         initView();
         initList();
         setVariable();
@@ -120,23 +128,62 @@ public class CartActivity extends BaseActivity implements CartManager.OnCartChan
         checkoutBtn.setOnClickListener(v -> {
             if (cartDomains.isEmpty()) {
                 Toast.makeText(this, "Your cart is empty", Toast.LENGTH_SHORT).show();
-            } else {
-                // Show successful payment message
-                Toast.makeText(this, "Payment Successful! Thank you for your purchase.", Toast.LENGTH_LONG).show();
-                cartManager.clear();
-                cartAdapter.notifyDataSetChanged();
-                calculateCart();
+                return;
             }
+
+            FirebaseUser user = auth.getCurrentUser();
+            if (user == null) {
+                redirectToLogin();
+                return;
+            }
+
+            double subtotal = computeSubtotal();
+            double delivery = DELIVERY_FEE;
+            double total = subtotal + delivery;
+
+            ArrayList<CartDomain> snapshot = new ArrayList<>();
+            for (CartDomain item : cartDomains) {
+                snapshot.add(new CartDomain(item.getCar(), item.getQuantity()));
+            }
+
+            checkoutBtn.setEnabled(false);
+            checkoutBtn.setText("Placing order...");
+
+            OrderDomain order = new OrderDomain();
+            order.setUserId(user.getUid());
+            order.setUserEmail(user.getEmail());
+            order.setCreatedAt(System.currentTimeMillis());
+            order.setItems(snapshot);
+            order.setSubtotal(subtotal);
+            order.setDeliveryFee(delivery);
+            order.setTotal(total);
+            order.setStatus(OrderStatus.PLACED);
+
+            OrderRepository.createOrder(order, new OrderRepository.OrderOperationCallback() {
+                @Override
+                public void onSuccess() {
+                    Toast.makeText(CartActivity.this, "Order placed successfully!", Toast.LENGTH_SHORT).show();
+                    cartManager.clear();
+                    cartAdapter.notifyDataSetChanged();
+                    calculateCart();
+                    checkoutBtn.setEnabled(true);
+                    checkoutBtn.setText("Checkout");
+                    startActivity(new Intent(CartActivity.this, HistoryActivity.class));
+                }
+
+                @Override
+                public void onError(String message) {
+                    checkoutBtn.setEnabled(true);
+                    checkoutBtn.setText("Checkout");
+                    Toast.makeText(CartActivity.this, "Failed to place order: " + message, Toast.LENGTH_SHORT).show();
+                }
+            });
         });
     }
 
     private void calculateCart() {
-        double subtotal = 0;
-        for (CartDomain item : cartDomains) {
-            subtotal += item.getTotalPrice();
-        }
-        
-        double delivery = 10.0; // Fixed delivery fee
+        double subtotal = computeSubtotal();
+        double delivery = DELIVERY_FEE;
         double total = subtotal + delivery;
 
         NumberFormat formatter = NumberFormat.getNumberInstance(Locale.US);
@@ -156,6 +203,14 @@ public class CartActivity extends BaseActivity implements CartManager.OnCartChan
         // Update bottom navigation badge immediately
         updateBottomNavigationBadges();
         UserDataRepository.saveCart(cartDomains);
+    }
+
+    private double computeSubtotal() {
+        double subtotal = 0;
+        for (CartDomain item : cartDomains) {
+            subtotal += item.getTotalPrice();
+        }
+        return subtotal;
     }
 
     public void refreshCart() {
@@ -191,6 +246,12 @@ public class CartActivity extends BaseActivity implements CartManager.OnCartChan
             // Already on cart page
             Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
             checkoutBtn.startAnimation(flash);
+        });
+
+        findViewById(R.id.historyBtn).setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            checkoutBtn.startAnimation(flash);
+            startActivity(new Intent(CartActivity.this, HistoryActivity.class));
         });
         
         findViewById(R.id.profileBtn).setOnClickListener(v -> {
@@ -229,5 +290,12 @@ public class CartActivity extends BaseActivity implements CartManager.OnCartChan
         } else {
             cartBadge.setVisibility(View.GONE);
         }
+    }
+
+    private void redirectToLogin() {
+        Intent intent = new Intent(CartActivity.this, LoginActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
+        finish();
     }
 }

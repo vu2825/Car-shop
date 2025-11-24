@@ -142,6 +142,14 @@ public class FavoritesActivity extends BaseActivity implements FavoritesManager.
             Intent intent = new Intent(FavoritesActivity.this, CartActivity.class);
             startActivity(intent);
         });
+
+        findViewById(R.id.historyBtn).setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            v.startAnimation(flash);
+
+            Intent intent = new Intent(FavoritesActivity.this, HistoryActivity.class);
+            startActivity(intent);
+        });
         
         findViewById(R.id.profileBtn).setOnClickListener(v -> {
             Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);

@@ -136,6 +136,14 @@ public class DetailActivity extends BaseActivity {
             startActivity(intent);
         });
 
+        findViewById(R.id.historyBtn).setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            v.startAnimation(flash);
+
+            Intent intent = new Intent(DetailActivity.this, HistoryActivity.class);
+            startActivity(intent);
+        });
+
         findViewById(R.id.profileBtn).setOnClickListener(v -> {
             Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
             v.startAnimation(flash);

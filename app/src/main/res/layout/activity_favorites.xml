@@ -90,7 +90,7 @@
                     android:id="@+id/homeBtn"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
-                    android:layout_weight="0.25"
+                    android:layout_weight="0.2"
                     android:gravity="center"
                     android:orientation="vertical">
 
@@ -105,7 +105,7 @@
                     android:id="@+id/favoritesBtn"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
-                    android:layout_weight="0.25"
+                    android:layout_weight="0.2"
                     android:gravity="center"
                     android:orientation="vertical"
                     android:clickable="true"
@@ -146,7 +146,7 @@
                     android:id="@+id/cartBtn"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
-                    android:layout_weight="0.25"
+                    android:layout_weight="0.2"
                     android:gravity="center"
                     android:orientation="vertical">
 
@@ -178,10 +178,25 @@
                 </LinearLayout>
 
                 <LinearLayout
+                    android:id="@+id/historyBtn"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="0.2"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <ImageView
+                        android:layout_width="30dp"
+                        android:layout_height="30dp"
+                        android:layout_gravity="center"
+                        app:srcCompat="@drawable/history" />
+                </LinearLayout>
+
+                <LinearLayout
                     android:id="@+id/profileBtn"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
-                    android:layout_weight="0.25"
+                    android:layout_weight="0.2"
                     android:gravity="center"
                     android:orientation="vertical">
 

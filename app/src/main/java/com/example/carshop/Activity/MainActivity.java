@@ -125,6 +125,23 @@ public class MainActivity extends BaseActivity {
             });
         });
 
+        // History button
+        binding.historyBtn.setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            binding.historyBtn.startAnimation(flash);
+
+            flash.setAnimationListener(new Animation.AnimationListener() {
+                @Override public void onAnimationStart(Animation animation) {}
+
+                @Override
+                public void onAnimationEnd(Animation animation) {
+                    startActivity(new Intent(MainActivity.this, HistoryActivity.class));
+                }
+
+                @Override public void onAnimationRepeat(Animation animation) {}
+            });
+        });
+
         // Profile button
         binding.profileBtn.setOnClickListener(v -> {
             Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);

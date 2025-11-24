@@ -7,4 +7,13 @@
         <item>Female</item>
         <item>Other</item>
     </array>
+
+    <string-array name="order_filter_labels">
+        <item>All statuses</item>
+        <item>Placed</item>
+        <item>Processing</item>
+        <item>Shipping</item>
+        <item>Delivered</item>
+        <item>Cancelled</item>
+    </string-array>
 </resources>

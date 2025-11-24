@@ -29,6 +29,12 @@
             android:name=".Activity.ProfileActivity"
             android:exported="false" />
         <activity
+            android:name=".Activity.HistoryActivity"
+            android:exported="false" />
+        <activity
+            android:name=".Activity.AdminActivity"
+            android:exported="false" />
+        <activity
             android:name=".Activity.ResetPasswordActivity"
             android:exported="false" />
         <activity

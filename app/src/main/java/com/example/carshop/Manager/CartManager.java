@@ -46,16 +46,20 @@ public class CartManager {
     }
 
     public void addToCart(CarDomain car) {
-        if (car == null) return;
+        addToCart(car, 1);
+    }
+
+    public void addToCart(CarDomain car, int quantity) {
+        if (car == null || quantity <= 0) return;
 
         for (CartDomain item : cartDomains) {
             if (item.getCar() != null && item.getCar().getTitle().equals(car.getTitle())) {
-                item.setQuantity(item.getQuantity() + 1);
+                item.setQuantity(item.getQuantity() + quantity);
                 persistAndNotify();
                 return;
             }
         }
-        cartDomains.add(new CartDomain(car, 1));
+        cartDomains.add(new CartDomain(car, quantity));
         persistAndNotify();
     }
 

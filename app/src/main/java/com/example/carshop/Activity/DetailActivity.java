@@ -45,11 +45,18 @@ public class DetailActivity extends BaseActivity {
     private void setVariable() {
         favoritesManager = FavoritesManager.getInstance();
 
+        backBtn = binding.backBtn;
         backBtn.setOnClickListener(v -> {
             Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
             backBtn.startAnimation(flash);
             finish();
         });
+
+        if (object == null) {
+            Toast.makeText(this, "Error loading car details", Toast.LENGTH_SHORT).show();
+            finish();
+            return;
+        }
 
         binding.titleTxt.setText(object.getTitle());
         binding.descriptionTxt.setText(object.getDescription());

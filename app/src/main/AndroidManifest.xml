@@ -32,9 +32,6 @@
             android:name=".Activity.HistoryActivity"
             android:exported="false" />
         <activity
-            android:name=".Activity.AdminActivity"
-            android:exported="false" />
-        <activity
             android:name=".Activity.ResetPasswordActivity"
             android:exported="false" />
         <activity
@@ -60,6 +57,15 @@
         </activity>
         <activity
             android:name=".Activity.MainActivity"
+            android:exported="true" />
+        <activity
+            android:name=".Activity.DashboardActivity"
+            android:exported="true" />
+        <activity
+            android:name=".Activity.ListingsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".Activity.AdminActivity"
             android:exported="true" />
     </application>
 

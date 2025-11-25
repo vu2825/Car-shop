@@ -24,6 +24,10 @@ public class OrdersAdapter extends RecyclerView.Adapter<OrdersAdapter.OrderViewH
         void onReviewRequested(OrderDomain order);
 
         void onBuyAgain(OrderDomain order);
+
+        void onChangeAddress(OrderDomain order);
+
+        void onCancelOrder(OrderDomain order);
     }
 
     private final ArrayList<OrderDomain> items = new ArrayList<>();
@@ -81,6 +85,7 @@ public class OrdersAdapter extends RecyclerView.Adapter<OrdersAdapter.OrderViewH
             binding.orderTotalTxt.setText(currencyFormatter.format(order.getTotal()));
 
             boolean isDelivered = OrderStatus.isDelivered(order.getStatus());
+            boolean isCancellable = OrderStatus.isPlaced(order.getStatus()) || OrderStatus.isProcessing(order.getStatus());
 
             if (order.hasReview()) {
                 binding.reviewSummaryGroup.setVisibility(View.VISIBLE);
@@ -98,6 +103,9 @@ public class OrdersAdapter extends RecyclerView.Adapter<OrdersAdapter.OrderViewH
 
             binding.reviewBtn.setVisibility(isDelivered && !order.hasReview() ? View.VISIBLE : View.GONE);
             binding.buyAgainBtn.setVisibility(isDelivered ? View.VISIBLE : View.GONE);
+            binding.changeAddressBtn.setVisibility(isCancellable ? View.VISIBLE : View.GONE);
+            binding.cancelOrderBtn.setVisibility(isCancellable ? View.VISIBLE : View.GONE);
+
 
             binding.reviewBtn.setOnClickListener(v -> {
                 if (listener != null) {
@@ -107,6 +115,18 @@ public class OrdersAdapter extends RecyclerView.Adapter<OrdersAdapter.OrderViewH
             binding.buyAgainBtn.setOnClickListener(v -> {
                 if (listener != null) {
                     listener.onBuyAgain(order);
+                }
+            });
+
+            binding.changeAddressBtn.setOnClickListener(v -> {
+                if (listener != null) {
+                    listener.onChangeAddress(order);
+                }
+            });
+
+            binding.cancelOrderBtn.setOnClickListener(v -> {
+                if (listener != null) {
+                    listener.onCancelOrder(order);
                 }
             });
         }
@@ -134,4 +154,3 @@ public class OrdersAdapter extends RecyclerView.Adapter<OrdersAdapter.OrderViewH
         }
     }
 }
-

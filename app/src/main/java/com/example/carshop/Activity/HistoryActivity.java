@@ -214,5 +214,79 @@ public class HistoryActivity extends BaseActivity implements OrdersAdapter.OnOrd
         Toast.makeText(this, "Items added to cart", Toast.LENGTH_SHORT).show();
         startActivity(new Intent(HistoryActivity.this, CartActivity.class));
     }
-}
 
+    @Override
+    public void onChangeAddress(OrderDomain order) {
+        View dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_delivery_info, null);
+
+        final EditText fullNameEdt = dialogView.findViewById(R.id.fullNameEdt);
+        final EditText phoneEdt = dialogView.findViewById(R.id.phoneEdt);
+        final EditText addressEdt = dialogView.findViewById(R.id.addressEdt);
+        final EditText postalCodeEdt = dialogView.findViewById(R.id.postalCodeEdt);
+        final EditText noteEdt = dialogView.findViewById(R.id.noteEdt);
+
+        fullNameEdt.setText(order.getFullName());
+        phoneEdt.setText(order.getPhone());
+        addressEdt.setText(order.getAddress());
+        postalCodeEdt.setText(order.getPostalCode());
+        noteEdt.setText(order.getNote());
+
+        new AlertDialog.Builder(this)
+                .setView(dialogView)
+                .setPositiveButton("Confirm", (d, w) -> {
+                    String fullName = fullNameEdt.getText().toString().trim();
+                    String phone = phoneEdt.getText().toString().trim();
+                    String address = addressEdt.getText().toString().trim();
+                    String postalCode = postalCodeEdt.getText().toString().trim();
+                    String note = noteEdt.getText().toString().trim();
+
+                    if (fullName.isEmpty() || phone.isEmpty() || address.isEmpty() || postalCode.isEmpty()) {
+                        Toast.makeText(HistoryActivity.this, "Please fill all required fields", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+
+                    OrderRepository.updateOrderAddress(order.getId(), fullName, phone, address, postalCode, note, new OrderRepository.OrderOperationCallback() {
+                        @Override
+                        public void onSuccess() {
+                            Toast.makeText(HistoryActivity.this, "Address updated successfully!", Toast.LENGTH_SHORT).show();
+                        }
+
+                        @Override
+                        public void onError(String message) {
+                            Toast.makeText(HistoryActivity.this, "Failed to update address: " + message, Toast.LENGTH_SHORT).show();
+                        }
+                    });
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
+    }
+
+    @Override
+    public void onCancelOrder(OrderDomain order) {
+        View dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_cancel_order, null);
+        final EditText reasonEdt = dialogView.findViewById(R.id.cancelReasonEdt);
+
+        new AlertDialog.Builder(this)
+                .setView(dialogView)
+                .setPositiveButton("Confirm", (d, w) -> {
+                    String reason = reasonEdt.getText().toString().trim();
+                    if (reason.isEmpty()) {
+                        Toast.makeText(HistoryActivity.this, "Please provide a reason for cancellation", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    OrderRepository.cancelOrder(order.getId(), reason, new OrderRepository.OrderOperationCallback() {
+                        @Override
+                        public void onSuccess() {
+                            Toast.makeText(HistoryActivity.this, "Order cancelled successfully!", Toast.LENGTH_SHORT).show();
+                        }
+
+                        @Override
+                        public void onError(String message) {
+                            Toast.makeText(HistoryActivity.this, "Failed to cancel order: " + message, Toast.LENGTH_SHORT).show();
+                        }
+                    });
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
+    }
+}

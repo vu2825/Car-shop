@@ -40,7 +40,7 @@ import org.jspecify.annotations.NonNull;
 
 import java.util.ArrayList;
 
-public class MainActivity extends BaseActivity {
+public class MainActivity extends BaseActivity implements CartManager.OnCartChangedListener, FavoritesManager.OnFavoritesChangedListener {
     ActivityMainBinding binding;
     private FirebaseAuth auth;
     private DatabaseReference profileRef;
@@ -71,9 +71,13 @@ public class MainActivity extends BaseActivity {
         initCategoryList();
         initPopularList();
         setupBottomNavigation();
+        setupSearchAndFilters();
+
+        CartManager.getInstance().addListener(this);
+        FavoritesManager.getInstance().addListener(this);
+
         updateCartIcon();
         updateFavoritesIcon();
-        setupSearchAndFilters();
     }
 
     @Override
@@ -479,5 +483,17 @@ public class MainActivity extends BaseActivity {
         if (profileRef != null && profileListener != null) {
             profileRef.removeEventListener(profileListener);
         }
+        CartManager.getInstance().removeListener(this);
+        FavoritesManager.getInstance().removeListener(this);
+    }
+
+    @Override
+    public void onFavoritesChanged() {
+        runOnUiThread(this::updateFavoritesIcon);
+    }
+
+    @Override
+    public void onCartChanged() {
+        runOnUiThread(this::updateCartIcon);
     }
 }

@@ -20,6 +20,7 @@ public class OrderDomain implements Serializable {
     private ArrayList<CartDomain> items;
     private Float reviewRating;
     private String reviewComment;
+    private String cancellationReason;
 
     public OrderDomain() {
     }
@@ -157,5 +158,13 @@ public class OrderDomain implements Serializable {
 
     public boolean hasReview() {
         return reviewRating != null && reviewRating > 0;
+    }
+
+    public String getCancellationReason() {
+        return cancellationReason;
+    }
+
+    public void setCancellationReason(String cancellationReason) {
+        this.cancellationReason = cancellationReason;
     }
 }

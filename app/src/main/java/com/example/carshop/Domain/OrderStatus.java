@@ -18,6 +18,14 @@ public final class OrderStatus {
         return Arrays.asList(PLACED, PROCESSING, SHIPPING, DELIVERED, CANCELLED);
     }
 
+    public static boolean isPlaced(String status) {
+        return PLACED.equalsIgnoreCase(status);
+    }
+
+    public static boolean isProcessing(String status) {
+        return PROCESSING.equalsIgnoreCase(status);
+    }
+
     public static boolean isDelivered(String status) {
         return DELIVERED.equalsIgnoreCase(status);
     }
@@ -43,4 +51,3 @@ public final class OrderStatus {
         }
     }
 }
-

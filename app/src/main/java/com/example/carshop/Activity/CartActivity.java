@@ -211,7 +211,11 @@ public class CartActivity extends BaseActivity implements CartManager.OnCartChan
 
         ArrayList<CartDomain> snapshot = new ArrayList<>();
         for (CartDomain item : cartDomains) {
-            snapshot.add(new CartDomain(item.getCar(), item.getQuantity()));
+            CarDomain car = item.getCar();
+            if (car != null) {
+                // Ensure the full car object is used for the snapshot
+                snapshot.add(new CartDomain(car, item.getQuantity()));
+            }
         }
 
         checkoutBtn.setEnabled(false);

@@ -69,7 +69,9 @@ public class LoginActivity extends AppCompatActivity {
                                     startActivity(intent);
                                     finish();
                                 } else {
+                                    // Start data synchronization after successful login
                                     UserDataRepository.startSync();
+                                    
                                     startActivity(new Intent(LoginActivity.this, MainActivity.class));
                                     finish();
                                 }

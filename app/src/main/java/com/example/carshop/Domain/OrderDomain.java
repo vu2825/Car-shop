@@ -7,6 +7,11 @@ public class OrderDomain implements Serializable {
     private String id;
     private String userId;
     private String userEmail;
+    private String fullName;
+    private String phone;
+    private String address;
+    private String postalCode;
+    private String note;
     private long createdAt;
     private double subtotal;
     private double deliveryFee;
@@ -41,6 +46,46 @@ public class OrderDomain implements Serializable {
 
     public void setUserEmail(String userEmail) {
         this.userEmail = userEmail;
+    }
+
+    public String getFullName() {
+        return fullName;
+    }
+
+    public void setFullName(String fullName) {
+        this.fullName = fullName;
+    }
+
+    public String getPhone() {
+        return phone;
+    }
+
+    public void setPhone(String phone) {
+        this.phone = phone;
+    }
+
+    public String getAddress() {
+        return address;
+    }
+
+    public void setAddress(String address) {
+        this.address = address;
+    }
+
+    public String getPostalCode() {
+        return postalCode;
+    }
+
+    public void setPostalCode(String postalCode) {
+        this.postalCode = postalCode;
+    }
+
+    public String getNote() {
+        return note;
+    }
+
+    public void setNote(String note) {
+        this.note = note;
     }
 
     public long getCreatedAt() {
@@ -114,4 +159,3 @@ public class OrderDomain implements Serializable {
         return reviewRating != null && reviewRating > 0;
     }
 }
-

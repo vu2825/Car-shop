@@ -57,6 +57,7 @@ public class RecentListingsAdapter extends RecyclerView.Adapter<RecentListingsAd
         void bind(CarDomain car, NumberFormat currencyFormat) {
             binding.recentListingTitle.setText(car.getTitle() == null ? "Untitled listing" : car.getTitle());
             binding.recentListingPrice.setText(currencyFormat.format(car.getPrice()));
+            binding.recentListingStock.setText("Stock: " + car.getStockQuantity());
 
             Glide.with(binding.getRoot().getContext())
                     .load(car.getPicUrl())

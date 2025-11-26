@@ -12,6 +12,8 @@ public class CarDomain implements Serializable {
     private String HighestSpeed;
     private double price;
     private double rating;
+    private int stockQuantity;
+    private int totalSold;
     private long createdAt;
     private int year;
     private int mileage;
@@ -89,6 +91,22 @@ public class CarDomain implements Serializable {
 
     public void setRating(double rating) {
         this.rating = rating;
+    }
+
+    public int getStockQuantity() {
+        return stockQuantity;
+    }
+
+    public void setStockQuantity(int stockQuantity) {
+        this.stockQuantity = stockQuantity;
+    }
+
+    public int getTotalSold() {
+        return totalSold;
+    }
+
+    public void setTotalSold(int totalSold) {
+        this.totalSold = totalSold;
     }
 
     public long getCreatedAt() {

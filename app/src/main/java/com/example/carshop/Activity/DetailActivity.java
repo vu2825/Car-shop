@@ -78,6 +78,8 @@ public class DetailActivity extends BaseActivity {
         binding.highestSpeedTxt.setText(object.getHighestSpeed());
         binding.engineOutputTxt.setText(object.getEngineOutput());
         binding.priceTxt.setText("$" + NumberFormat.getNumberInstance(Locale.US).format(object.getPrice()));
+        binding.stockTxt.setText(String.valueOf(object.getStockQuantity()));
+        binding.purchasesTxt.setText(String.valueOf(object.getTotalSold()));
         // Initial rating shows the stored value; it will be updated once reviews are loaded
         binding.ratingTxt.setText(String.valueOf(object.getRating()));
 

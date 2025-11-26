@@ -187,6 +187,28 @@
                 android:textColor="@android:color/white"
                 android:textColorHint="#596076" />
 
+            <!-- Stock quantity -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="Stock quantity"
+                android:textColor="@android:color/white"
+                android:textSize="14sp" />
+
+            <EditText
+                android:id="@+id/stockEdt"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_dashboard_card"
+                android:hint="e.g. 5"
+                android:inputType="number"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:textColor="@android:color/white"
+                android:textColorHint="#596076" />
+
         </LinearLayout>
     </ScrollView>
 

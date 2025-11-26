@@ -38,6 +38,12 @@
             android:name=".Activity.DetailActivity"
             android:exported="false" />
         <activity
+            android:name=".Activity.AdminAccountInfoActivity"
+            android:exported="false" />
+        <activity
+            android:name=".Activity.AdminReviewChartActivity"
+            android:exported="false" />
+        <activity
             android:name=".Activity.FavoritesActivity"
             android:exported="false" />
         <activity

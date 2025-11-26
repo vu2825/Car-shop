@@ -27,13 +27,18 @@ public class AdminSettingsActivity extends BaseActivity {
         binding.backBtn.setOnClickListener(v -> finish());
 
         binding.accountBtn.setOnClickListener(v -> {
-            // TODO: Navigate to account settings
-            Toast.makeText(this, "Account page coming soon", Toast.LENGTH_SHORT).show();
+            Intent intent = new Intent(this, AdminAccountInfoActivity.class);
+            startActivity(intent);
         });
 
         // This button now redirects to the main store activity
         binding.storeRedirectBtn.setOnClickListener(v -> {
             navigate(MainActivity.class);
+        });
+
+        binding.reviewChartBtn.setOnClickListener(v -> {
+            Intent intent = new Intent(this, AdminReviewChartActivity.class);
+            startActivity(intent);
         });
 
         binding.logoutBtn.setOnClickListener(v -> {
@@ -58,4 +63,5 @@ public class AdminSettingsActivity extends BaseActivity {
         startActivity(intent);
         finish();
     }
+
 }

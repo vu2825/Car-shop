@@ -407,6 +407,12 @@ public class MainActivity extends BaseActivity implements CartManager.OnCartChan
             filteredCars.add(car);
         }
 
+        Collections.sort(filteredCars, (a, b) -> {
+            int bySold = Integer.compare(b.getTotalSold(), a.getTotalSold());
+            if (bySold != 0) return bySold;
+            return Double.compare(b.getRating(), a.getRating());
+        });
+
         ArrayList<CarDomain> listToShow = new ArrayList<>();
         if (isPopularListExpanded) {
             listToShow.addAll(filteredCars);

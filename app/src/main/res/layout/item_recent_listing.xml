@@ -50,6 +50,18 @@
             app:layout_constraintStart_toStartOf="@id/recentListingTitle"
             app:layout_constraintTop_toBottomOf="@id/recentListingTitle" />
 
+        <TextView
+            android:id="@+id/recentListingStock"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:layout_marginStart="16dp"
+            android:text="Stock: 0"
+            android:textColor="#8E96AC"
+            android:textSize="12sp"
+            app:layout_constraintStart_toEndOf="@id/recentListingPrice"
+            app:layout_constraintTop_toBottomOf="@id/recentListingTitle" />
+
         <ImageView
             android:id="@+id/recentListingArrow"
             android:layout_width="20dp"

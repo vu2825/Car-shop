@@ -50,10 +50,9 @@ public class EditListingActivity extends AppCompatActivity {
 
         // Set other fields
         binding.priceEdt.setText(String.valueOf(car.getPrice()));
-
-        // Note: CarDomain doesn't have year or mileage fields directly
-        // These might need to be added to CarDomain or stored differently
-        // For now, we'll leave them empty or extract from description if needed
+        binding.mileageEdt.setText(String.valueOf(car.getMileage()));
+        binding.yearEdt.setText(String.valueOf(car.getYear()));
+        binding.stockEdt.setText(String.valueOf(car.getStockQuantity()));
     }
 
     private void setupClickListeners() {
@@ -76,6 +75,7 @@ public class EditListingActivity extends AppCompatActivity {
         String yearStr = binding.yearEdt.getText().toString().trim();
         String priceStr = binding.priceEdt.getText().toString().trim();
         String mileageStr = binding.mileageEdt.getText().toString().trim();
+        String stockStr = binding.stockEdt.getText().toString().trim();
 
         // Validate required fields
         if (make.isEmpty() || model.isEmpty() || priceStr.isEmpty()) {
@@ -89,8 +89,17 @@ public class EditListingActivity extends AppCompatActivity {
         try {
             double price = Double.parseDouble(priceStr);
             car.setPrice(price);
+            if (!yearStr.isEmpty()) {
+                car.setYear(Integer.parseInt(yearStr));
+            }
+            if (!mileageStr.isEmpty()) {
+                car.setMileage(Integer.parseInt(mileageStr));
+            }
+            if (!stockStr.isEmpty()) {
+                car.setStockQuantity(Integer.parseInt(stockStr));
+            }
         } catch (NumberFormatException e) {
-            Toast.makeText(this, "Invalid price format", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Invalid number format", Toast.LENGTH_SHORT).show();
             return;
         }
 

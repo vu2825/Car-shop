@@ -34,8 +34,9 @@ public class AddListingActivity extends BaseActivity {
         String yearStr = binding.yearEdt.getText().toString().trim();
         String priceStr = binding.priceEdt.getText().toString().trim();
         String mileageStr = binding.mileageEdt.getText().toString().trim();
+        String stockStr = binding.stockEdt.getText().toString().trim();
 
-        if (make.isEmpty() || model.isEmpty() || yearStr.isEmpty() || priceStr.isEmpty() || mileageStr.isEmpty()) {
+        if (make.isEmpty() || model.isEmpty() || yearStr.isEmpty() || priceStr.isEmpty() || mileageStr.isEmpty() || stockStr.isEmpty()) {
             Toast.makeText(this, "Please fill all fields", Toast.LENGTH_SHORT).show();
             return;
         }
@@ -49,12 +50,14 @@ public class AddListingActivity extends BaseActivity {
         CarDomain car = new CarDomain();
         car.setId(id);
         car.setTitle(make + " " + model);
+        int stock;
         try {
             car.setYear(Integer.parseInt(yearStr));
             car.setPrice(Double.parseDouble(priceStr));
             car.setMileage(Integer.parseInt(mileageStr));
+            stock = Integer.parseInt(stockStr);
         } catch (NumberFormatException e) {
-            Toast.makeText(this, "Invalid number format for year, price, or mileage", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Invalid number format for year, price, mileage, or stock", Toast.LENGTH_SHORT).show();
             return;
         }
         
@@ -65,6 +68,8 @@ public class AddListingActivity extends BaseActivity {
         car.setEngineOutput(""); // Can be added later
         car.setHighestSpeed(""); // Can be added later
         car.setRating(0.0); // Default rating
+        car.setStockQuantity(stock);
+        car.setTotalSold(0);
         car.setCreatedAt(System.currentTimeMillis());
 
         carsRef.child(id).setValue(car).addOnCompleteListener(task -> {

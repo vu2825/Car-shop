@@ -197,6 +197,8 @@ public class MainActivity extends BaseActivity implements CartManager.OnCartChan
                     for (DataSnapshot issue : snapshot.getChildren()) {
                         CarDomain car = issue.getValue(CarDomain.class);
                         if (car != null) {
+                            // Ensure each car has its Firebase id set so we can match reviews later
+                            car.setId(issue.getKey());
                             allCars.add(car);
                         }
                     }

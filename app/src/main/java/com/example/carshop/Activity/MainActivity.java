@@ -6,29 +6,31 @@ import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import android.text.Editable;
+import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.animation.Animation;
 import android.view.animation.AnimationUtils;
-import android.widget.Button;
 import android.widget.EditText;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
+import com.bumptech.glide.Glide;
 import com.example.carshop.Adapter.CarsAdapter;
 import com.example.carshop.Adapter.CategoryAdapter;
 import com.example.carshop.Domain.CarDomain;
 import com.example.carshop.Domain.CartDomain;
+import com.example.carshop.Domain.CategoryDomain;
+import com.example.carshop.Domain.OrderDomain;
 import com.example.carshop.Domain.UserProfile;
 import com.example.carshop.Manager.CartManager;
-import com.example.carshop.Domain.CategoryDomain;
 import com.example.carshop.Manager.FavoritesManager;
 import com.example.carshop.R;
 import com.example.carshop.databinding.ActivityMainBinding;
-import com.bumptech.glide.Glide;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.database.DataSnapshot;
@@ -38,13 +40,18 @@ import com.google.firebase.database.ValueEventListener;
 
 import org.jspecify.annotations.NonNull;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
 
 public class MainActivity extends BaseActivity implements CartManager.OnCartChangedListener, FavoritesManager.OnFavoritesChangedListener {
     ActivityMainBinding binding;
     private FirebaseAuth auth;
     private DatabaseReference profileRef;
     private ValueEventListener profileListener;
+    private UserProfile userProfile;
     private final ArrayList<CarDomain> allCars = new ArrayList<>();
     private final ArrayList<CarDomain> filteredCars = new ArrayList<>();
     private CarsAdapter carsAdapter;
@@ -66,6 +73,7 @@ public class MainActivity extends BaseActivity implements CartManager.OnCartChan
         }
 
         profileRef = database.getReference("users").child(currentUser.getUid());
+        profileRef.child("lastLoginAt").setValue(System.currentTimeMillis());
         loadUserHeader(currentUser);
 
         initCategoryList();
@@ -88,77 +96,55 @@ public class MainActivity extends BaseActivity implements CartManager.OnCartChan
     }
 
     private void setupBottomNavigation() {
-        // Home button (btn_1) - already on main page, do nothing
         binding.homeBtn.setOnClickListener(v -> {
-            // Already on main page
             Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
             binding.homeBtn.startAnimation(flash);
         });
 
-        // Favorites button (btn_2)
         binding.favoritesBtn.setOnClickListener(v -> {
             Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
             binding.favoritesBtn.startAnimation(flash);
-
             flash.setAnimationListener(new Animation.AnimationListener() {
                 @Override public void onAnimationStart(Animation animation) {}
-
-                @Override
-                public void onAnimationEnd(Animation animation) {
+                @Override public void onAnimationEnd(Animation animation) {
                     startActivity(new Intent(MainActivity.this, FavoritesActivity.class));
                 }
-
                 @Override public void onAnimationRepeat(Animation animation) {}
             });
         });
 
-        // Cart button
         binding.cartBtn.setOnClickListener(v -> {
             Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
             binding.cartBtn.startAnimation(flash);
-
             flash.setAnimationListener(new Animation.AnimationListener() {
                 @Override public void onAnimationStart(Animation animation) {}
-
-                @Override
-                public void onAnimationEnd(Animation animation) {
+                @Override public void onAnimationEnd(Animation animation) {
                     startActivity(new Intent(MainActivity.this, CartActivity.class));
                 }
-
                 @Override public void onAnimationRepeat(Animation animation) {}
             });
         });
 
-        // History button
         binding.historyBtn.setOnClickListener(v -> {
             Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
             binding.historyBtn.startAnimation(flash);
-
             flash.setAnimationListener(new Animation.AnimationListener() {
                 @Override public void onAnimationStart(Animation animation) {}
-
-                @Override
-                public void onAnimationEnd(Animation animation) {
+                @Override public void onAnimationEnd(Animation animation) {
                     startActivity(new Intent(MainActivity.this, HistoryActivity.class));
                 }
-
                 @Override public void onAnimationRepeat(Animation animation) {}
             });
         });
 
-        // Profile button
         binding.profileBtn.setOnClickListener(v -> {
             Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
             binding.profileBtn.startAnimation(flash);
-
             flash.setAnimationListener(new Animation.AnimationListener() {
                 @Override public void onAnimationStart(Animation animation) {}
-
-                @Override
-                public void onAnimationEnd(Animation animation) {
+                @Override public void onAnimationEnd(Animation animation) {
                     startActivity(new Intent(MainActivity.this, ProfileActivity.class));
                 }
-
                 @Override public void onAnimationRepeat(Animation animation) {}
             });
         });
@@ -218,8 +204,7 @@ public class MainActivity extends BaseActivity implements CartManager.OnCartChan
             }
 
             @Override
-            public void onCancelled(@NonNull DatabaseError error) {
-            }
+            public void onCancelled(@NonNull DatabaseError error) {}
         });
     }
 
@@ -245,8 +230,7 @@ public class MainActivity extends BaseActivity implements CartManager.OnCartChan
             }
 
             @Override
-            public void onCancelled(@NonNull DatabaseError error) {
-            }
+            public void onCancelled(@NonNull DatabaseError error) {}
         });
     }
 
@@ -260,23 +244,16 @@ public class MainActivity extends BaseActivity implements CartManager.OnCartChan
         binding.imageView3.setOnClickListener(v -> {
             Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
             v.startAnimation(flash);
-            // TODO: Add notification activity
+            showNotificationDialog();
         });
 
         binding.editTextText.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-            }
-
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
                 currentSearchQuery = s.toString().trim();
                 applyFilters();
             }
-
-            @Override
-            public void afterTextChanged(Editable s) {
-            }
+            @Override public void afterTextChanged(Editable s) {}
         });
 
         binding.imageView4.setOnClickListener(v -> {
@@ -286,11 +263,68 @@ public class MainActivity extends BaseActivity implements CartManager.OnCartChan
         });
     }
 
+    private void showNotificationDialog() {
+        FirebaseUser currentUser = auth.getCurrentUser();
+        if (currentUser == null) return;
+
+        View dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_notification, null);
+        TextView lastLoginTimeTxt = dialogView.findViewById(R.id.lastLoginTimeTxt);
+        TextView orderStatusTxt = dialogView.findViewById(R.id.orderStatusTxt);
+
+        if (userProfile != null && userProfile.getLastLoginAt() > 0) {
+            String lastLoginTime = new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault()).format(new Date(userProfile.getLastLoginAt()));
+            lastLoginTimeTxt.setText(lastLoginTime);
+        } else {
+            lastLoginTimeTxt.setText("N/A");
+        }
+
+        DatabaseReference ordersRef = database.getReference("orders");
+        ordersRef.orderByChild("userEmail").equalTo(currentUser.getEmail()).limitToLast(5).addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                StringBuilder ordersStatus = new StringBuilder();
+                if (snapshot.exists()) {
+                    for (DataSnapshot orderSnapshot : snapshot.getChildren()) {
+                        OrderDomain order = orderSnapshot.getValue(OrderDomain.class);
+                        if (order != null && order.getItems() != null && !order.getItems().isEmpty()) {
+                            List<String> productTitles = new ArrayList<>();
+                            for (CartDomain item : order.getItems()) {
+                                if (item.getCar() != null && item.getCar().getTitle() != null) {
+                                    productTitles.add(item.getCar().getTitle());
+                                }
+                            }
+                            if (!productTitles.isEmpty()) {
+                                String products = TextUtils.join(", ", productTitles);
+                                ordersStatus.append(products)
+                                        .append(" - Status: ").append(order.getStatus()).append("\n\n");
+                            }
+                        }
+                    }
+                }
+
+                if (ordersStatus.length() == 0) {
+                    orderStatusTxt.setText("No recent orders.");
+                } else {
+                    orderStatusTxt.setText(ordersStatus.toString());
+                }
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                orderStatusTxt.setText("Failed to load order status.");
+            }
+        });
+
+        new AlertDialog.Builder(MainActivity.this)
+                .setView(dialogView)
+                .setPositiveButton("Close", null)
+                .show();
+    }
+
     private void onCategorySelected(String categoryName) {
         if (categoryName == null) {
             selectedBrandFilter = "";
         } else if (categoryName.equalsIgnoreCase(selectedBrandFilter)) {
-            // tapping again clears the filter
             selectedBrandFilter = "";
         } else {
             selectedBrandFilter = categoryName;
@@ -301,14 +335,12 @@ public class MainActivity extends BaseActivity implements CartManager.OnCartChan
     private void showFilterDialog() {
         View dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_filter, null);
 
-        // Lấy các ô input
         EditText minPriceInput = dialogView.findViewById(R.id.minPriceInput);
         EditText maxPriceInput = dialogView.findViewById(R.id.maxPriceInput);
         EditText minSpeedInput = dialogView.findViewById(R.id.minSpeedInput);
         EditText minEngineInput = dialogView.findViewById(R.id.minEngineInput);
         EditText minSeatInput = dialogView.findViewById(R.id.minSeatInput);
 
-        // Set giá trị nếu có
         if (minPriceFilter != null) minPriceInput.setText(String.valueOf(minPriceFilter));
         if (maxPriceFilter != null) maxPriceInput.setText(String.valueOf(maxPriceFilter));
         if (minSpeedFilter != null) minSpeedInput.setText(String.valueOf(minSpeedFilter));
@@ -337,28 +369,18 @@ public class MainActivity extends BaseActivity implements CartManager.OnCartChan
                 .create();
 
         dialog.setOnShowListener(d -> {
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE)
-                    .setBackgroundColor(Color.parseColor("#000000"));
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE)
-                    .setTextColor(Color.WHITE);
-
-            dialog.getButton(AlertDialog.BUTTON_NEGATIVE)
-                    .setTextColor(Color.parseColor("#666666"));
-
-            dialog.getButton(AlertDialog.BUTTON_NEUTRAL)
-                    .setTextColor(Color.parseColor("#E53935"));
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setBackgroundColor(Color.parseColor("#000000"));
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(Color.WHITE);
+            dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(Color.parseColor("#666666"));
+            dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setTextColor(Color.parseColor("#E53935"));
         });
 
         dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-
         dialog.show();
-
     }
 
     private void applyFilters() {
-        if (carsAdapter == null) {
-            return;
-        }
+        if (carsAdapter == null) return;
         filteredCars.clear();
         for (CarDomain car : allCars) {
             if (!matchesSearch(car)) continue;
@@ -430,32 +452,20 @@ public class MainActivity extends BaseActivity implements CartManager.OnCartChan
     }
 
     private void loadUserHeader(FirebaseUser currentUser) {
-        // Set initial value to "User" instead of email
         binding.userNameHeader.setText("User");
-
         profileListener = new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
-                UserProfile profile = snapshot.getValue(UserProfile.class);
-                if (profile != null && profile.getFullName() != null && !profile.getFullName().isEmpty()) {
-                    // Priority 1: Show full name from profile
-                    binding.userNameHeader.setText(profile.getFullName());
+                userProfile = snapshot.getValue(UserProfile.class);
+                if (userProfile != null && userProfile.getFullName() != null && !userProfile.getFullName().isEmpty()) {
+                    binding.userNameHeader.setText(userProfile.getFullName());
                 } else if (currentUser.getDisplayName() != null && !currentUser.getDisplayName().isEmpty()) {
-                    // Priority 2: Show display name from Firebase Auth
                     binding.userNameHeader.setText(currentUser.getDisplayName());
                 } else {
-                    // Priority 3: Show generic "User" if no name available
                     binding.userNameHeader.setText("User");
                 }
-                
-                // Load profile picture
-                if (profile != null && profile.getProfilePictureUrl() != null && !profile.getProfilePictureUrl().isEmpty()) {
-                    Glide.with(MainActivity.this)
-                            .load(profile.getProfilePictureUrl())
-                            .placeholder(R.drawable.profile_icon)
-                            .error(R.drawable.profile_icon)
-                            .circleCrop()
-                            .into(binding.imageView2);
+                if (userProfile != null && userProfile.getProfilePictureUrl() != null && !userProfile.getProfilePictureUrl().isEmpty()) {
+                    Glide.with(MainActivity.this).load(userProfile.getProfilePictureUrl()).placeholder(R.drawable.profile_icon).error(R.drawable.profile_icon).circleCrop().into(binding.imageView2);
                 } else {
                     binding.imageView2.setImageResource(R.drawable.profile_icon);
                 }
@@ -463,7 +473,6 @@ public class MainActivity extends BaseActivity implements CartManager.OnCartChan
 
             @Override
             public void onCancelled(@NonNull DatabaseError error) {
-                // If error loading, show generic "User"
                 binding.userNameHeader.setText("User");
             }
         };

@@ -8,6 +8,7 @@ public class UserProfile {
     private String gender;
     private String location;
     private String profilePictureUrl;
+    private long lastLoginAt;
 
     public UserProfile() {
         // Needed for Firebase
@@ -86,5 +87,13 @@ public class UserProfile {
 
     public void setProfilePictureUrl(String profilePictureUrl) {
         this.profilePictureUrl = profilePictureUrl;
+    }
+
+    public long getLastLoginAt() {
+        return lastLoginAt;
+    }
+
+    public void setLastLoginAt(long lastLoginAt) {
+        this.lastLoginAt = lastLoginAt;
     }
 }

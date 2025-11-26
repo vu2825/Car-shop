@@ -63,7 +63,7 @@ public class AdminUsersAdapter extends RecyclerView.Adapter<AdminUsersAdapter.Us
         if (pic != null && !pic.isEmpty()) {
             Glide.with(holder.avatar.getContext()).load(pic).into(holder.avatar);
         } else {
-            holder.avatar.setImageResource(com.example.carshop.R.drawable.btn_4);
+            holder.avatar.setImageResource(com.example.carshop.R.drawable.user);
         }
         holder.itemView.setOnClickListener(v -> {
             if (listener != null) listener.onUserClick(entry.uid, entry.profile);

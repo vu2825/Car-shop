@@ -15,6 +15,7 @@ import android.view.animation.AnimationUtils;
 import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.content.res.ColorStateList;
 
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -37,6 +38,8 @@ import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.ValueEventListener;
+import com.google.android.material.chip.Chip;
+import com.google.android.material.chip.ChipGroup;
 
 import org.jspecify.annotations.NonNull;
 
@@ -280,24 +283,47 @@ public class MainActivity extends BaseActivity implements CartManager.OnCartChan
 
     private void showNotificationDialog() {
         FirebaseUser currentUser = auth.getCurrentUser();
-        if (currentUser == null) return;
 
         View dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_notification, null);
-        TextView lastLoginTimeTxt = dialogView.findViewById(R.id.lastLoginTimeTxt);
-        TextView orderStatusTxt = dialogView.findViewById(R.id.orderStatusTxt);
+        Chip lastLoginChip = dialogView.findViewById(R.id.lastLoginChip);
+        ChipGroup orderStatusGroup = dialogView.findViewById(R.id.orderStatusGroup);
 
         if (userProfile != null && userProfile.getLastLoginAt() > 0) {
             String lastLoginTime = new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault()).format(new Date(userProfile.getLastLoginAt()));
-            lastLoginTimeTxt.setText(lastLoginTime);
+            lastLoginChip.setText(lastLoginTime);
         } else {
-            lastLoginTimeTxt.setText("N/A");
+            lastLoginChip.setText("N/A");
+        }
+
+        if (currentUser == null || currentUser.getEmail() == null || currentUser.getEmail().trim().isEmpty()) {
+            orderStatusGroup.removeAllViews();
+            Chip chip = new Chip(MainActivity.this);
+            chip.setText("Please log in to view orders");
+            chip.setClickable(false);
+            chip.setCheckable(false);
+            chip.setMaxLines(1);
+            chip.setEllipsize(TextUtils.TruncateAt.END);
+            ChipGroup.LayoutParams lp = new ChipGroup.LayoutParams(
+                    ChipGroup.LayoutParams.MATCH_PARENT,
+                    ChipGroup.LayoutParams.WRAP_CONTENT
+            );
+            chip.setLayoutParams(lp);
+            chip.setChipBackgroundColor(ColorStateList.valueOf(Color.parseColor("#EEEEEE")));
+            chip.setTextColor(Color.parseColor("#1B1F2C"));
+            orderStatusGroup.addView(chip);
+
+            new AlertDialog.Builder(MainActivity.this)
+                    .setView(dialogView)
+                    .setPositiveButton("Close", null)
+                    .show();
+            return;
         }
 
         DatabaseReference ordersRef = database.getReference("orders");
         ordersRef.orderByChild("userEmail").equalTo(currentUser.getEmail()).limitToLast(5).addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
-                StringBuilder ordersStatus = new StringBuilder();
+                orderStatusGroup.removeAllViews();
                 if (snapshot.exists()) {
                     for (DataSnapshot orderSnapshot : snapshot.getChildren()) {
                         OrderDomain order = orderSnapshot.getValue(OrderDomain.class);
@@ -310,23 +336,59 @@ public class MainActivity extends BaseActivity implements CartManager.OnCartChan
                             }
                             if (!productTitles.isEmpty()) {
                                 String products = TextUtils.join(", ", productTitles);
-                                ordersStatus.append(products)
-                                        .append(" - Status: ").append(order.getStatus()).append("\n\n");
+                                Chip chip = new Chip(MainActivity.this);
+                                chip.setText(products + "  •  Status: " + order.getStatus());
+                                chip.setClickable(false);
+                                chip.setCheckable(false);
+                                chip.setMaxLines(1);
+                                chip.setEllipsize(TextUtils.TruncateAt.END);
+                                ChipGroup.LayoutParams lp = new ChipGroup.LayoutParams(
+                                        ChipGroup.LayoutParams.MATCH_PARENT,
+                                        ChipGroup.LayoutParams.WRAP_CONTENT
+                                );
+                                chip.setLayoutParams(lp);
+                                styleStatusChip(chip, order.getStatus());
+                                orderStatusGroup.addView(chip);
                             }
                         }
                     }
                 }
-
-                if (ordersStatus.length() == 0) {
-                    orderStatusTxt.setText("No recent orders.");
-                } else {
-                    orderStatusTxt.setText(ordersStatus.toString());
+                if (orderStatusGroup.getChildCount() == 0) {
+                    Chip chip = new Chip(MainActivity.this);
+                    chip.setText("No recent orders");
+                    chip.setClickable(false);
+                    chip.setCheckable(false);
+                    chip.setMaxLines(1);
+                    chip.setEllipsize(TextUtils.TruncateAt.END);
+                    ChipGroup.LayoutParams lp = new ChipGroup.LayoutParams(
+                            ChipGroup.LayoutParams.MATCH_PARENT,
+                            ChipGroup.LayoutParams.WRAP_CONTENT
+                    );
+                    chip.setLayoutParams(lp);
+                    chip.setChipBackgroundColor(ColorStateList.valueOf(Color.parseColor("#EEEEEE")));
+                    chip.setTextColor(Color.parseColor("#1B1F2C"));
+                    orderStatusGroup.addView(chip);
                 }
+
             }
 
             @Override
             public void onCancelled(@NonNull DatabaseError error) {
-                orderStatusTxt.setText("Failed to load order status.");
+                orderStatusGroup.removeAllViews();
+                Chip chip = new Chip(MainActivity.this);
+                chip.setText("Failed to load order status");
+                chip.setClickable(false);
+                chip.setCheckable(false);
+                chip.setMaxLines(1);
+                chip.setEllipsize(TextUtils.TruncateAt.END);
+                ChipGroup.LayoutParams lp = new ChipGroup.LayoutParams(
+                        ChipGroup.LayoutParams.MATCH_PARENT,
+                        ChipGroup.LayoutParams.WRAP_CONTENT
+                );
+                chip.setLayoutParams(lp);
+                chip.setChipBackgroundColor(ColorStateList.valueOf(Color.parseColor("#FFEBEE")));
+                chip.setTextColor(Color.parseColor("#1B1F2C"));
+                orderStatusGroup.addView(chip);
             }
         });
 
@@ -334,6 +396,33 @@ public class MainActivity extends BaseActivity implements CartManager.OnCartChan
                 .setView(dialogView)
                 .setPositiveButton("Close", null)
                 .show();
+
+    }
+
+    private void styleStatusChip(Chip chip, String status) {
+        String s = status == null ? "" : status.toUpperCase(java.util.Locale.US);
+        int bg;
+        switch (s) {
+            case com.example.carshop.Domain.OrderStatus.PLACED:
+                bg = Color.parseColor("#E3F2FD");
+                break;
+            case com.example.carshop.Domain.OrderStatus.PROCESSING:
+                bg = Color.parseColor("#FFF3E0");
+                break;
+            case com.example.carshop.Domain.OrderStatus.SHIPPING:
+                bg = Color.parseColor("#E0F2F1");
+                break;
+            case com.example.carshop.Domain.OrderStatus.DELIVERED:
+                bg = Color.parseColor("#E8F5E9");
+                break;
+            case com.example.carshop.Domain.OrderStatus.CANCELLED:
+                bg = Color.parseColor("#FFEBEE");
+                break;
+            default:
+                bg = Color.parseColor("#EEEEEE");
+        }
+        chip.setChipBackgroundColor(ColorStateList.valueOf(bg));
+        chip.setTextColor(Color.parseColor("#1B1F2C"));
     }
 
     private void onCategorySelected(String categoryName) {

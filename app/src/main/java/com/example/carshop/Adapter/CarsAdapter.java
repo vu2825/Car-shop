@@ -20,9 +20,18 @@ import java.util.ArrayList;
 public class CarsAdapter extends RecyclerView.Adapter<CarsAdapter.ViewHolder> {
     private final ArrayList<CarDomain> items;
     Context context;
+    private OnItemClickListener onItemClickListener;
+
+    public interface OnItemClickListener {
+        void onItemClick(CarDomain car);
+    }
 
     public CarsAdapter(ArrayList<CarDomain> items) {
         this.items = items;
+    }
+
+    public void setOnItemClickListener(OnItemClickListener listener) {
+        this.onItemClickListener = listener;
     }
 
     public void setItems(ArrayList<CarDomain> newItems) {
@@ -49,9 +58,14 @@ public class CarsAdapter extends RecyclerView.Adapter<CarsAdapter.ViewHolder> {
                 .into(holder.binding.pic);
 
         holder.itemView.setOnClickListener(v -> {
-            Intent intent = new Intent(context, DetailActivity.class);
-            intent.putExtra("object", items.get(position));
-            context.startActivity(intent);
+            if (onItemClickListener != null) {
+                onItemClickListener.onItemClick(items.get(position));
+            } else {
+                // Default behavior: navigate to DetailActivity
+                Intent intent = new Intent(context, DetailActivity.class);
+                intent.putExtra("object", items.get(position));
+                context.startActivity(intent);
+            }
         });
     }
 

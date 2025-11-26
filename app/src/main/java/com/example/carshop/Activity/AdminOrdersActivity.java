@@ -103,8 +103,7 @@ public class AdminOrdersActivity extends BaseActivity implements AdminOrdersAdap
         binding.ordersBtn.setOnClickListener(v -> {
             // Already here
         });
-        binding.usersBtn.setOnClickListener(v ->
-                Toast.makeText(this, "Users tab coming soon", Toast.LENGTH_SHORT).show());
+        binding.usersBtn.setOnClickListener(v -> navigate(AdminUsersActivity.class));
         binding.settingsBtn.setOnClickListener(v ->
                 Toast.makeText(this, "Settings tab coming soon", Toast.LENGTH_SHORT).show());
     }
@@ -203,4 +202,3 @@ public class AdminOrdersActivity extends BaseActivity implements AdminOrdersAdap
         return "Order #" + suffix.toUpperCase(Locale.US);
     }
 }
-

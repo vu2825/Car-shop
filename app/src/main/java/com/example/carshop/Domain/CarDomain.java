@@ -13,6 +13,8 @@ public class CarDomain implements Serializable {
     private double price;
     private double rating;
     private long createdAt;
+    private int year;
+    private int mileage;
 
     public CarDomain() {
     }
@@ -95,5 +97,21 @@ public class CarDomain implements Serializable {
 
     public void setCreatedAt(long createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public int getYear() {
+        return year;
+    }
+
+    public void setYear(int year) {
+        this.year = year;
+    }
+
+    public int getMileage() {
+        return mileage;
+    }
+
+    public void setMileage(int mileage) {
+        this.mileage = mileage;
     }
 }

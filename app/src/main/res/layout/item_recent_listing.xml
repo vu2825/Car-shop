@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="12dp"
@@ -39,18 +40,6 @@
             app:layout_constraintTop_toTopOf="@id/recentListingImage" />
 
         <TextView
-            android:id="@+id/recentListingSubtitle"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="Subtitle"
-            android:textColor="#8E96AC"
-            android:textSize="14sp"
-            app:layout_constraintEnd_toStartOf="@+id/recentListingArrow"
-            app:layout_constraintStart_toStartOf="@id/recentListingTitle"
-            app:layout_constraintTop_toBottomOf="@id/recentListingTitle" />
-
-        <TextView
             android:id="@+id/recentListingPrice"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -59,7 +48,7 @@
             android:textColor="#8E96AC"
             android:textSize="14sp"
             app:layout_constraintStart_toStartOf="@id/recentListingTitle"
-            app:layout_constraintTop_toBottomOf="@id/recentListingSubtitle" />
+            app:layout_constraintTop_toBottomOf="@id/recentListingTitle" />
 
         <ImageView
             android:id="@+id/recentListingArrow"
@@ -72,4 +61,3 @@
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </com.google.android.material.card.MaterialCardView>
-

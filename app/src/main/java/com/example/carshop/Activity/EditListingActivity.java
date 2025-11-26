@@ -1,0 +1,125 @@
+package com.example.carshop.Activity;
+
+import android.os.Bundle;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import com.example.carshop.Domain.CarDomain;
+import com.example.carshop.databinding.ActivityEditListingBinding;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
+
+public class EditListingActivity extends AppCompatActivity {
+    private ActivityEditListingBinding binding;
+    private CarDomain car;
+    private DatabaseReference carsRef;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        binding = ActivityEditListingBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
+
+        // Get car from intent
+        car = (CarDomain) getIntent().getSerializableExtra("car");
+        if (car == null) {
+            Toast.makeText(this, "Error loading car data", Toast.LENGTH_SHORT).show();
+            finish();
+            return;
+        }
+
+        carsRef = FirebaseDatabase.getInstance().getReference("Cars");
+
+        loadCarData();
+        setupClickListeners();
+    }
+
+    private void loadCarData() {
+        // Parse title to extract make and model if possible
+        // For now, we'll use the title as is and let admin edit
+        String title = car.getTitle() != null ? car.getTitle() : "";
+        String[] parts = title.split(" ", 2);
+
+        if (parts.length >= 1) {
+            binding.makeEdt.setText(parts[0]);
+        }
+        if (parts.length >= 2) {
+            binding.modelEdt.setText(parts[1]);
+        }
+
+        // Set other fields
+        binding.priceEdt.setText(String.valueOf(car.getPrice()));
+
+        // Note: CarDomain doesn't have year or mileage fields directly
+        // These might need to be added to CarDomain or stored differently
+        // For now, we'll leave them empty or extract from description if needed
+    }
+
+    private void setupClickListeners() {
+        binding.backBtn.setOnClickListener(v -> finish());
+
+        binding.saveChangesBtn.setOnClickListener(v -> saveChanges());
+
+        binding.deleteBtn.setOnClickListener(v -> deleteListing());
+    }
+
+    private void saveChanges() {
+        if (car == null || car.getId() == null) {
+            Toast.makeText(this, "Error: Car ID not found", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        // Get values from EditTexts
+        String make = binding.makeEdt.getText().toString().trim();
+        String model = binding.modelEdt.getText().toString().trim();
+        String yearStr = binding.yearEdt.getText().toString().trim();
+        String priceStr = binding.priceEdt.getText().toString().trim();
+        String mileageStr = binding.mileageEdt.getText().toString().trim();
+
+        // Validate required fields
+        if (make.isEmpty() || model.isEmpty() || priceStr.isEmpty()) {
+            Toast.makeText(this, "Please fill in all required fields", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        // Update car object
+        car.setTitle(make + " " + model);
+
+        try {
+            double price = Double.parseDouble(priceStr);
+            car.setPrice(price);
+        } catch (NumberFormatException e) {
+            Toast.makeText(this, "Invalid price format", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        // Save to Firebase
+        DatabaseReference carRef = carsRef.child(car.getId());
+        carRef.setValue(car)
+                .addOnSuccessListener(aVoid -> {
+                    Toast.makeText(this, "Listing updated successfully", Toast.LENGTH_SHORT).show();
+                    finish();
+                })
+                .addOnFailureListener(e -> {
+                    Toast.makeText(this, "Failed to update listing: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                });
+    }
+
+    private void deleteListing() {
+        if (car == null || car.getId() == null) {
+            Toast.makeText(this, "Error: Car ID not found", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        DatabaseReference carRef = carsRef.child(car.getId());
+        carRef.removeValue()
+                .addOnSuccessListener(aVoid -> {
+                    Toast.makeText(this, "Listing deleted successfully", Toast.LENGTH_SHORT).show();
+                    finish();
+                })
+                .addOnFailureListener(e -> {
+                    Toast.makeText(this, "Failed to delete listing: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                });
+    }
+}

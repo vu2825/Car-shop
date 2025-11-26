@@ -39,6 +39,11 @@ public class ListingsActivity extends BaseActivity {
 
     private void setupRecyclerView() {
         adapter = new CarsAdapter(new ArrayList<>());
+        adapter.setOnItemClickListener(car -> {
+            Intent intent = new Intent(ListingsActivity.this, EditListingActivity.class);
+            intent.putExtra("car", car);
+            startActivity(intent);
+        });
         binding.listingsRecyclerView.setLayoutManager(new LinearLayoutManager(this));
         binding.listingsRecyclerView.setAdapter(adapter);
     }
@@ -52,6 +57,7 @@ public class ListingsActivity extends BaseActivity {
                 for (DataSnapshot carSnapshot : snapshot.getChildren()) {
                     CarDomain car = carSnapshot.getValue(CarDomain.class);
                     if (car != null) {
+                        car.setId(carSnapshot.getKey()); // Set the Firebase key as the car ID
                         allListings.add(car);
                     }
                 }
@@ -80,8 +86,9 @@ public class ListingsActivity extends BaseActivity {
             startActivity(intent);
         });
         binding.usersBtn.setOnClickListener(v -> {
-            // TODO: Navigate to Users activity
-            Toast.makeText(this, "Users Clicked", Toast.LENGTH_SHORT).show();
+            Intent intent = new Intent(this, AdminUsersActivity.class);
+            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            startActivity(intent);
         });
         binding.settingsBtn.setOnClickListener(v -> {
             // TODO: Navigate to Settings activity

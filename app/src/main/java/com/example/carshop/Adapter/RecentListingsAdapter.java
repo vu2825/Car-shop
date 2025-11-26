@@ -56,12 +56,6 @@ public class RecentListingsAdapter extends RecyclerView.Adapter<RecentListingsAd
 
         void bind(CarDomain car, NumberFormat currencyFormat) {
             binding.recentListingTitle.setText(car.getTitle() == null ? "Untitled listing" : car.getTitle());
-            String listingId = car.getId() == null ? "N/A" : car.getId();
-            String description = car.getDescription();
-            binding.recentListingSubtitle.setText(
-                    description == null || description.trim().isEmpty()
-                            ? "Listing ID: " + listingId
-                            : description);
             binding.recentListingPrice.setText(currencyFormat.format(car.getPrice()));
 
             Glide.with(binding.getRoot().getContext())
@@ -72,4 +66,3 @@ public class RecentListingsAdapter extends RecyclerView.Adapter<RecentListingsAd
         }
     }
 }
-

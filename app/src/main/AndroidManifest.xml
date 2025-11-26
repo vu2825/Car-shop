@@ -76,6 +76,9 @@
         <activity
             android:name=".Activity.AdminUserDetailActivity"
             android:exported="false" />
+        <activity
+            android:name=".Activity.EditListingActivity"
+            android:exported="false" />
     </application>
 
 </manifest>

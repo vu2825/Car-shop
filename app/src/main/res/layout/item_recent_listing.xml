@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="12dp"
+    app:cardBackgroundColor="#11131C"
+    app:cardCornerRadius="18dp"
+    app:strokeColor="#1F2334"
+    app:strokeWidth="1dp">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="96dp"
+        android:padding="12dp">
+
+        <ImageView
+            android:id="@+id/recentListingImage"
+            android:layout_width="72dp"
+            android:layout_height="72dp"
+            android:background="@drawable/placeholder_car"
+            android:scaleType="centerCrop"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <TextView
+            android:id="@+id/recentListingTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:text="Listing Title"
+            android:textColor="@android:color/white"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            app:layout_constraintEnd_toStartOf="@+id/recentListingArrow"
+            app:layout_constraintStart_toEndOf="@id/recentListingImage"
+            app:layout_constraintTop_toTopOf="@id/recentListingImage" />
+
+        <TextView
+            android:id="@+id/recentListingSubtitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="Subtitle"
+            android:textColor="#8E96AC"
+            android:textSize="14sp"
+            app:layout_constraintEnd_toStartOf="@+id/recentListingArrow"
+            app:layout_constraintStart_toStartOf="@id/recentListingTitle"
+            app:layout_constraintTop_toBottomOf="@id/recentListingTitle" />
+
+        <TextView
+            android:id="@+id/recentListingPrice"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="$0"
+            android:textColor="#8E96AC"
+            android:textSize="14sp"
+            app:layout_constraintStart_toStartOf="@id/recentListingTitle"
+            app:layout_constraintTop_toBottomOf="@id/recentListingSubtitle" />
+
+        <ImageView
+            android:id="@+id/recentListingArrow"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:src="@drawable/ic_chevron_right"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</com.google.android.material.card.MaterialCardView>
+

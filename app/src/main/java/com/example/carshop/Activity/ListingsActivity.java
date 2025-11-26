@@ -75,8 +75,9 @@ public class ListingsActivity extends BaseActivity {
         binding.dashboardBtn.setOnClickListener(v -> startActivity(new Intent(this, AdminActivity.class)));
         binding.listingsBtn.setOnClickListener(v -> { /* Already here */ });
         binding.ordersBtn.setOnClickListener(v -> {
-            // TODO: Navigate to Orders activity
-            Toast.makeText(this, "Orders Clicked", Toast.LENGTH_SHORT).show();
+            Intent intent = new Intent(this, AdminOrdersActivity.class);
+            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            startActivity(intent);
         });
         binding.usersBtn.setOnClickListener(v -> {
             // TODO: Navigate to Users activity

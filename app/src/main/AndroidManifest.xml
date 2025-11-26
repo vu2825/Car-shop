@@ -67,6 +67,15 @@
         <activity
             android:name=".Activity.AdminActivity"
             android:exported="true" />
+        <activity
+            android:name=".Activity.AdminOrdersActivity"
+            android:exported="false" />
+        <activity
+            android:name=".Activity.AdminUsersActivity"
+            android:exported="false" />
+        <activity
+            android:name=".Activity.AdminUserDetailActivity"
+            android:exported="false" />
     </application>
 
 </manifest>

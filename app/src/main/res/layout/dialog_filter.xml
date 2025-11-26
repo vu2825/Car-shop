@@ -3,7 +3,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/white_bg"
-    android:padding="16dp">
+    android:padding="30dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -15,28 +15,28 @@
             android:id="@+id/filterTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Filter cars"
-            android:textStyle="bold"
-            android:textSize="24sp"
-            android:textColor="@color/black"
             android:gravity="center"
             android:paddingTop="12dp"
-            android:paddingBottom="20dp"/>
+            android:paddingBottom="20dp"
+            android:text="Filter cars"
+            android:textColor="@color/black"
+            android:textSize="24sp"
+            android:textStyle="bold" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
             android:text="Price range ($)"
-            android:textStyle="bold"
-            android:textSize="16sp"
             android:textColor="@color/black"
-            android:layout_marginBottom="8dp" />
+            android:textSize="16sp"
+            android:textStyle="bold" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_marginBottom="16dp">
+            android:layout_marginBottom="16dp"
+            android:orientation="horizontal">
 
             <EditText
                 android:id="@+id/minPriceInput"
@@ -57,21 +57,21 @@
                 android:layout_height="50dp"
                 android:layout_weight="1"
                 android:background="@drawable/filter_input_background"
-                android:textColor="@color/black"
-                android:textColorHint="#80000000"
                 android:hint="Max"
                 android:inputType="numberDecimal"
-                android:padding="8dp" />
+                android:padding="8dp"
+                android:textColor="@color/black"
+                android:textColorHint="#80000000" />
         </LinearLayout>
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
             android:text="Minimum top speed (km/h)"
-            android:textStyle="bold"
-            android:textSize="16sp"
             android:textColor="@color/black"
-            android:layout_marginBottom="8dp" />
+            android:textSize="16sp"
+            android:textStyle="bold" />
 
         <EditText
             android:id="@+id/minSpeedInput"
@@ -79,51 +79,51 @@
             android:layout_height="50dp"
             android:layout_marginBottom="16dp"
             android:background="@drawable/filter_input_background"
-            android:textColor="@color/black"
-            android:textColorHint="#80000000"
             android:hint="e.g. 200"
             android:inputType="numberDecimal"
-            android:padding="8dp" />
+            android:padding="8dp"
+            android:textColor="@color/black"
+            android:textColorHint="#80000000" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
             android:text="Minimum engine output (hp)"
-            android:textStyle="bold"
-            android:textSize="16sp"
             android:textColor="@color/black"
-            android:layout_marginBottom="8dp" />
+            android:textSize="16sp"
+            android:textStyle="bold" />
 
         <EditText
             android:id="@+id/minEngineInput"
             android:layout_width="match_parent"
             android:layout_height="50dp"
             android:background="@drawable/filter_input_background"
-            android:textColor="@color/black"
-            android:textColorHint="#80000000"
             android:hint="e.g. 300"
             android:inputType="numberDecimal"
-            android:padding="8dp" />
+            android:padding="8dp"
+            android:textColor="@color/black"
+            android:textColorHint="#80000000" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Minimum seats"
-            android:textStyle="bold"
-            android:textSize="16sp"
-            android:textColor="@color/black"
             android:layout_marginTop="16dp"
-            android:layout_marginBottom="8dp" />
+            android:layout_marginBottom="8dp"
+            android:text="Minimum seats"
+            android:textColor="@color/black"
+            android:textSize="16sp"
+            android:textStyle="bold" />
 
         <EditText
             android:id="@+id/minSeatInput"
             android:layout_width="match_parent"
             android:layout_height="50dp"
             android:background="@drawable/filter_input_background"
-            android:textColor="@color/black"
-            android:textColorHint="#80000000"
             android:hint="e.g. 4"
             android:inputType="numberDecimal"
-            android:padding="8dp" />
+            android:padding="8dp"
+            android:textColor="@color/black"
+            android:textColorHint="#80000000" />
     </LinearLayout>
 </ScrollView>

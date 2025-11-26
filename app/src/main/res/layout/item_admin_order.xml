@@ -1,17 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/white_bg"
-    android:padding="16dp">
+    android:layout_marginVertical="8dp"
+    app:cardBackgroundColor="#11131C"
+    app:cardCornerRadius="16dp"
+    app:cardUseCompatPadding="false"
+    app:strokeColor="#1F2334"
+    app:strokeWidth="1dp">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="16dp">
 
     <TextView
         android:id="@+id/adminOrderIdTxt"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:text="Order #1234"
-        android:textColor="@color/black"
+        android:textColor="@android:color/white"
         android:textSize="16sp"
         android:textStyle="bold"
         app:layout_constraintEnd_toStartOf="@+id/adminStatusChip"
@@ -39,8 +48,8 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
-        android:text="user@email.com"
-        android:textColor="#666666"
+        android:text="Customer: Alex Turner"
+        android:textColor="#9CA4B8"
         android:textSize="13sp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -52,7 +61,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
         android:text="Created on"
-        android:textColor="#666666"
+        android:textColor="#6C7287"
         android:textSize="12sp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -64,7 +73,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="10dp"
         android:text="Items summary"
-        android:textColor="@color/black"
+        android:textColor="@android:color/white"
         android:textSize="14sp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -76,23 +85,33 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:text="$0.00"
-        android:textColor="@color/black"
+        android:textColor="@android:color/white"
         android:textSize="16sp"
         android:textStyle="bold"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/adminItemsTxt" />
 
-    <androidx.appcompat.widget.AppCompatButton
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/changeStatusBtn"
         android:layout_width="wrap_content"
-        android:layout_height="40dp"
-        android:layout_marginTop="12dp"
-        android:background="@drawable/black_bg"
+        android:layout_height="44dp"
+        android:layout_marginTop="16dp"
+        android:foreground="?attr/selectableItemBackgroundBorderless"
+        android:minWidth="0dp"
+        android:paddingHorizontal="32dp"
         android:text="Change status"
         android:textAllCaps="false"
-        android:textColor="@android:color/white"
+        android:textColor="@android:color/black"
+        android:textStyle="bold"
+        app:backgroundTint="@android:color/white"
+        app:cornerRadius="24dp"
+        app:rippleColor="#22000000"
+        app:strokeColor="#33000000"
+        app:strokeWidth="1dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toBottomOf="@id/adminTotalTxt" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
+
+</com.google.android.material.card.MaterialCardView>
 

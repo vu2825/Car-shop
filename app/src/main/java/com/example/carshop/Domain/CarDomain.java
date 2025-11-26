@@ -3,6 +3,7 @@ package com.example.carshop.Domain;
 import java.io.Serializable;
 
 public class CarDomain implements Serializable {
+    private String id;
     private String title;
     private String description;
     private String picUrl;
@@ -11,8 +12,17 @@ public class CarDomain implements Serializable {
     private String HighestSpeed;
     private double price;
     private double rating;
+    private long createdAt;
 
     public CarDomain() {
+    }
+
+    public String getId() {
+        return id;
+    }
+
+    public void setId(String id) {
+        this.id = id;
     }
 
     public String getTitle() {
@@ -77,5 +87,13 @@ public class CarDomain implements Serializable {
 
     public void setRating(double rating) {
         this.rating = rating;
+    }
+
+    public long getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(long createdAt) {
+        this.createdAt = createdAt;
     }
 }

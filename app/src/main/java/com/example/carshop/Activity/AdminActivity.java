@@ -2,10 +2,15 @@ package com.example.carshop.Activity;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.LinearLayoutManager;
 
+import com.example.carshop.Adapter.RecentListingsAdapter;
+import com.example.carshop.Domain.CarDomain;
+import com.example.carshop.Domain.OrderStatus;
 import com.example.carshop.R;
 import com.example.carshop.databinding.ActivityAdminBinding;
 import com.google.firebase.auth.FirebaseAuth;
@@ -14,12 +19,26 @@ import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.Query;
 import com.google.firebase.database.ValueEventListener;
+
+import java.text.NumberFormat;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Locale;
 
 public class AdminActivity extends BaseActivity {
     private ActivityAdminBinding binding;
     private FirebaseAuth auth;
     private DatabaseReference carsRef, ordersRef, usersRef;
+    private RecentListingsAdapter recentListingsAdapter;
+    private Query recentListingsQuery;
+    private ValueEventListener recentListingsListener;
+    private ValueEventListener totalCarsListener, ordersListener;
+    private ValueEventListener newListingsListener, userActivityListener;
+    private Query newListingsQuery, userActivityQuery;
+    private final NumberFormat integerFormatter = NumberFormat.getIntegerInstance(Locale.US);
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -36,11 +55,23 @@ public class AdminActivity extends BaseActivity {
 
         FirebaseDatabase database = FirebaseDatabase.getInstance();
         carsRef = database.getReference("Cars");
-        ordersRef = database.getReference("Orders");
+        ordersRef = database.getReference("orders");
         usersRef = database.getReference("users");
 
         setupBottomNavigation();
+        setupRecentListingsSection();
         loadStatistics();
+        loadRecentListings();
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        removeListener(carsRef, totalCarsListener);
+        removeListener(newListingsQuery, newListingsListener);
+        removeListener(ordersRef, ordersListener);
+        removeListener(userActivityQuery, userActivityListener);
+        removeListener(recentListingsQuery, recentListingsListener);
     }
 
     private void setupBottomNavigation() {
@@ -53,13 +84,11 @@ public class AdminActivity extends BaseActivity {
         });
 
         binding.ordersBtn.setOnClickListener(v -> {
-            // TODO: Navigate to Orders activity
-            Toast.makeText(this, "Orders clicked", Toast.LENGTH_SHORT).show();
+            startActivity(new Intent(this, AdminOrdersActivity.class));
         });
 
         binding.usersBtn.setOnClickListener(v -> {
-            // TODO: Navigate to Users activity
-            Toast.makeText(this, "Users clicked", Toast.LENGTH_SHORT).show();
+            startActivity(new Intent(this, AdminUsersActivity.class));
         });
 
         binding.settingsBtn.setOnClickListener(v -> {
@@ -68,55 +97,117 @@ public class AdminActivity extends BaseActivity {
         });
     }
 
+    private void setupRecentListingsSection() {
+        recentListingsAdapter = new RecentListingsAdapter();
+        binding.recentListingsRecycler.setLayoutManager(new LinearLayoutManager(this));
+        binding.recentListingsRecycler.setAdapter(recentListingsAdapter);
+    }
+
     private void loadStatistics() {
-        // Total Cars
-        carsRef.addListenerForSingleValueEvent(new ValueEventListener() {
+        totalCarsListener = new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
-                binding.totalCarsValue.setText(String.valueOf(snapshot.getChildrenCount()));
+                updateStat(binding.totalCarsValue, snapshot.getChildrenCount());
             }
 
             @Override
             public void onCancelled(@NonNull DatabaseError error) {
             }
-        });
+        };
+        carsRef.addValueEventListener(totalCarsListener);
 
-        // New Listings (e.g., in the last 7 days)
-        long sevenDaysAgo = System.currentTimeMillis() - (7 * 24 * 60 * 60 * 1000);
-        carsRef.orderByChild("createdAt").startAt(sevenDaysAgo).addListenerForSingleValueEvent(new ValueEventListener() {
+        long sevenDaysAgo = System.currentTimeMillis() - (7 * 24 * 60 * 60 * 1000L);
+        newListingsQuery = carsRef.orderByChild("createdAt").startAt(sevenDaysAgo);
+        newListingsListener = new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
-                binding.newListingsValue.setText(String.valueOf(snapshot.getChildrenCount()));
+                updateStat(binding.newListingsValue, snapshot.getChildrenCount());
             }
 
             @Override
             public void onCancelled(@NonNull DatabaseError error) {
             }
-        });
+        };
+        newListingsQuery.addValueEventListener(newListingsListener);
 
-        // Pending Orders
-        ordersRef.orderByChild("status").equalTo("placed").addListenerForSingleValueEvent(new ValueEventListener() {
+        ordersListener = new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
-                binding.pendingOrdersValue.setText(String.valueOf(snapshot.getChildrenCount()));
+                long undelivered = 0;
+                for (DataSnapshot child : snapshot.getChildren()) {
+                    Object raw = child.child("status").getValue();
+                    String status = raw == null ? "" : raw.toString();
+                    if (!OrderStatus.isDelivered(status) && !OrderStatus.CANCELLED.equalsIgnoreCase(status)) {
+                        undelivered++;
+                    }
+                }
+                updateStat(binding.pendingOrdersValue, undelivered);
             }
 
             @Override
             public void onCancelled(@NonNull DatabaseError error) {
             }
-        });
+        };
+        ordersRef.addValueEventListener(ordersListener);
 
-        // Recent User Activity (e.g., new users in the last 7 days)
-        usersRef.orderByChild("createdAt").startAt(sevenDaysAgo).addListenerForSingleValueEvent(new ValueEventListener() {
+        userActivityQuery = usersRef.orderByChild("lastLoginAt").startAt(sevenDaysAgo);
+        userActivityListener = new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
-                binding.recentActivityValue.setText(String.valueOf(snapshot.getChildrenCount()));
+                updateStat(binding.recentActivityValue, snapshot.getChildrenCount());
             }
 
             @Override
             public void onCancelled(@NonNull DatabaseError error) {
             }
-        });
+        };
+        userActivityQuery.addValueEventListener(userActivityListener);
+    }
+
+    private void loadRecentListings() {
+        recentListingsQuery = carsRef.orderByChild("createdAt").limitToLast(5);
+        recentListingsListener = new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                List<CarDomain> recent = new ArrayList<>();
+                for (DataSnapshot child : snapshot.getChildren()) {
+                    CarDomain car = child.getValue(CarDomain.class);
+                    if (car != null) {
+                        car.setId(child.getKey());
+                        recent.add(car);
+                    }
+                }
+                Collections.sort(recent, (a, b) -> Long.compare(b.getCreatedAt(), a.getCreatedAt()));
+                recentListingsAdapter.setItems(recent);
+                binding.recentListingsEmptyView.setVisibility(recent.isEmpty() ? android.view.View.VISIBLE : android.view.View.GONE);
+                if (recent.isEmpty()) {
+                    binding.recentListingsEmptyView.setText("No recent listings yet.");
+                }
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                binding.recentListingsEmptyView.setVisibility(android.view.View.VISIBLE);
+                binding.recentListingsEmptyView.setText("Failed to load listings.");
+            }
+        };
+        recentListingsQuery.addValueEventListener(recentListingsListener);
+    }
+
+    private void updateStat(TextView view, long value) {
+        view.setText(integerFormatter.format(value));
+    }
+
+    private void removeListener(DatabaseReference ref, ValueEventListener listener) {
+        if (ref != null && listener != null) {
+            ref.removeEventListener(listener);
+        }
+    }
+
+    private void removeListener(Query query, ValueEventListener listener) {
+        if (query != null && listener != null) {
+            query.removeEventListener(listener);
+        }
     }
 
     private void redirectToLogin() {

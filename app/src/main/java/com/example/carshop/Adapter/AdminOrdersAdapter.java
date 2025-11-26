@@ -1,17 +1,19 @@
 package com.example.carshop.Adapter;
 
+import android.text.TextUtils;
 import android.view.LayoutInflater;
-import android.view.MenuItem;
 import android.view.ViewGroup;
 import android.widget.PopupMenu;
 
 import androidx.annotation.NonNull;
+import androidx.appcompat.view.ContextThemeWrapper;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.carshop.Domain.CartDomain;
 import com.example.carshop.Domain.OrderDomain;
 import com.example.carshop.Domain.OrderStatus;
 import com.example.carshop.databinding.ItemAdminOrderBinding;
+import com.example.carshop.R;
 
 import java.text.NumberFormat;
 import java.text.SimpleDateFormat;
@@ -24,6 +26,7 @@ public class AdminOrdersAdapter extends RecyclerView.Adapter<AdminOrdersAdapter.
 
     public interface OnAdminOrderActionListener {
         void onStatusChangeRequested(OrderDomain order, String newStatus);
+        void onOrderSelected(OrderDomain order);
     }
 
     private final ArrayList<OrderDomain> items = new ArrayList<>();
@@ -71,16 +74,26 @@ public class AdminOrdersAdapter extends RecyclerView.Adapter<AdminOrdersAdapter.
         void bind(OrderDomain order) {
             binding.adminOrderIdTxt.setText(formatOrderId(order.getId()));
             binding.adminStatusChip.setText(OrderStatus.toDisplayLabel(order.getStatus()));
-            binding.adminUserEmailTxt.setText(order.getUserEmail() == null ? "Unknown user" : order.getUserEmail());
+            String displayName = !TextUtils.isEmpty(order.getFullName()) ? order.getFullName() : order.getUserEmail();
+            if (TextUtils.isEmpty(displayName)) {
+                displayName = "Unknown customer";
+            }
+            binding.adminUserEmailTxt.setText("Customer: " + displayName);
             binding.adminOrderDateTxt.setText(dateFormat.format(new Date(order.getCreatedAt())));
             binding.adminItemsTxt.setText(buildItemSummary(order.getItems()));
             binding.adminTotalTxt.setText(currencyFormatter.format(order.getTotal()));
 
             binding.changeStatusBtn.setOnClickListener(v -> showStatusMenu(v, order));
+            binding.getRoot().setOnClickListener(v -> {
+                if (listener != null) {
+                    listener.onOrderSelected(order);
+                }
+            });
         }
 
         private void showStatusMenu(android.view.View anchor, OrderDomain order) {
-            PopupMenu popupMenu = new PopupMenu(anchor.getContext(), anchor);
+            ContextThemeWrapper themedContext = new ContextThemeWrapper(anchor.getContext(), R.style.PopupMenuDark);
+            PopupMenu popupMenu = new PopupMenu(themedContext, anchor);
             for (String status : OrderStatus.allStatuses()) {
                 final String newStatus = status;
                 popupMenu.getMenu().add(OrderStatus.toDisplayLabel(status))

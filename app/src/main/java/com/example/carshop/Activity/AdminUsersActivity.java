@@ -119,9 +119,7 @@ public class AdminUsersActivity extends BaseActivity {
             v.startAnimation(flash);
         });
         binding.settingsBtn.setOnClickListener(v -> {
-            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
-            v.startAnimation(flash);
-            Toast.makeText(this, "Settings clicked", Toast.LENGTH_SHORT).show();
+            startActivity(new Intent(this, AdminSettingsActivity.class));
         });
     }
 

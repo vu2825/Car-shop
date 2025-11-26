@@ -92,8 +92,7 @@ public class AdminActivity extends BaseActivity {
         });
 
         binding.settingsBtn.setOnClickListener(v -> {
-            // TODO: Navigate to Settings activity
-            Toast.makeText(this, "Settings clicked", Toast.LENGTH_SHORT).show();
+            startActivity(new Intent(this, AdminSettingsActivity.class));
         });
     }
 

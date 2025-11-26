@@ -1,0 +1,79 @@
+package com.example.carshop.Activity;
+
+import android.os.Bundle;
+import android.widget.Toast;
+
+import com.example.carshop.Domain.CarDomain;
+import com.example.carshop.databinding.ActivityAddListingBinding;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
+
+public class AddListingActivity extends BaseActivity {
+    private ActivityAddListingBinding binding;
+    private DatabaseReference carsRef;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        binding = ActivityAddListingBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
+
+        carsRef = FirebaseDatabase.getInstance().getReference("Cars");
+
+        setupClickListeners();
+    }
+
+    private void setupClickListeners() {
+        binding.backBtn.setOnClickListener(v -> finish());
+        binding.addListingBtn.setOnClickListener(v -> addListing());
+    }
+
+    private void addListing() {
+        String make = binding.makeEdt.getText().toString().trim();
+        String model = binding.modelEdt.getText().toString().trim();
+        String yearStr = binding.yearEdt.getText().toString().trim();
+        String priceStr = binding.priceEdt.getText().toString().trim();
+        String mileageStr = binding.mileageEdt.getText().toString().trim();
+
+        if (make.isEmpty() || model.isEmpty() || yearStr.isEmpty() || priceStr.isEmpty() || mileageStr.isEmpty()) {
+            Toast.makeText(this, "Please fill all fields", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        String id = carsRef.push().getKey();
+        if (id == null) {
+            Toast.makeText(this, "Failed to create new listing entry", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        CarDomain car = new CarDomain();
+        car.setId(id);
+        car.setTitle(make + " " + model);
+        try {
+            car.setYear(Integer.parseInt(yearStr));
+            car.setPrice(Double.parseDouble(priceStr));
+            car.setMileage(Integer.parseInt(mileageStr));
+        } catch (NumberFormatException e) {
+            Toast.makeText(this, "Invalid number format for year, price, or mileage", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        
+        // Set default values for optional fields
+        car.setDescription(""); // Can be edited later
+        car.setPicUrl(""); // Can be added later
+        car.setTotalCapacity(""); // Can be added later
+        car.setEngineOutput(""); // Can be added later
+        car.setHighestSpeed(""); // Can be added later
+        car.setRating(0.0); // Default rating
+        car.setCreatedAt(System.currentTimeMillis());
+
+        carsRef.child(id).setValue(car).addOnCompleteListener(task -> {
+            if (task.isSuccessful()) {
+                Toast.makeText(AddListingActivity.this, "Listing added successfully", Toast.LENGTH_SHORT).show();
+                finish();
+            } else {
+                Toast.makeText(AddListingActivity.this, "Failed to add listing", Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+}

@@ -50,7 +50,7 @@ public class ListingsActivity extends BaseActivity {
 
     private void loadListings() {
         DatabaseReference listingsRef = FirebaseDatabase.getInstance().getReference("Cars");
-        listingsRef.addListenerForSingleValueEvent(new ValueEventListener() {
+        listingsRef.addValueEventListener(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
                 allListings.clear();
@@ -74,8 +74,7 @@ public class ListingsActivity extends BaseActivity {
     private void setupNavigation() {
         binding.backBtn.setOnClickListener(v -> finish());
         binding.addListingFab.setOnClickListener(v -> {
-            // TODO: Navigate to an activity to add a new listing
-            Toast.makeText(this, "Add new listing", Toast.LENGTH_SHORT).show();
+            startActivity(new Intent(ListingsActivity.this, AddListingActivity.class));
         });
 
         binding.dashboardBtn.setOnClickListener(v -> startActivity(new Intent(this, AdminActivity.class)));
@@ -91,8 +90,7 @@ public class ListingsActivity extends BaseActivity {
             startActivity(intent);
         });
         binding.settingsBtn.setOnClickListener(v -> {
-            // TODO: Navigate to Settings activity
-            Toast.makeText(this, "Settings Clicked", Toast.LENGTH_SHORT).show();
+            startActivity(new Intent(this, AdminSettingsActivity.class));
         });
     }
 

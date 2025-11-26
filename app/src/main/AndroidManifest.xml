@@ -77,7 +77,13 @@
             android:name=".Activity.AdminUserDetailActivity"
             android:exported="false" />
         <activity
+            android:name=".Activity.AdminSettingsActivity"
+            android:exported="false" />
+        <activity
             android:name=".Activity.EditListingActivity"
+            android:exported="false" />
+        <activity
+            android:name=".Activity.AddListingActivity"
             android:exported="false" />
     </application>
 

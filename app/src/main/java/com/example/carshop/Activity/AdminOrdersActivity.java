@@ -104,8 +104,9 @@ public class AdminOrdersActivity extends BaseActivity implements AdminOrdersAdap
             // Already here
         });
         binding.usersBtn.setOnClickListener(v -> navigate(AdminUsersActivity.class));
-        binding.settingsBtn.setOnClickListener(v ->
-                Toast.makeText(this, "Settings tab coming soon", Toast.LENGTH_SHORT).show());
+        binding.settingsBtn.setOnClickListener(v -> {
+            startActivity(new Intent(this, AdminSettingsActivity.class));
+        });
     }
 
     private void navigate(Class<?> destination) {

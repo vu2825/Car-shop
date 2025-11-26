@@ -19,14 +19,6 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
-        <ImageView
-            android:id="@+id/menuBtn"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:src="@drawable/ic_admin_menu"
-            android:tint="@android:color/white"
-            tools:ignore="ContentDescription" />
-
         <TextView
             android:id="@+id/dashboardTitle"
             android:layout_width="0dp"
@@ -349,7 +341,7 @@
                 android:layout_width="24dp"
                 android:layout_height="24dp"
                 android:tint="#596076"
-                app:srcCompat="@drawable/btn_4"
+                app:srcCompat="@drawable/users"
                 tools:ignore="ContentDescription" />
 
             <TextView

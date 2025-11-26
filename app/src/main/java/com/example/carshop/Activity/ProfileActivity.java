@@ -122,7 +122,6 @@ public class ProfileActivity extends BaseActivity {
 
             Intent intent = new Intent(ProfileActivity.this, EditProfileActivity.class);
             intent.putExtra("fullName", binding.userNameTxt.getText().toString());
-            intent.putExtra("phoneNumber", binding.userPhoneTxt.getText().toString());
             startActivity(intent);
         });
     }
@@ -147,7 +146,6 @@ public class ProfileActivity extends BaseActivity {
         // Set email from Firebase Auth
         String authEmail = user.getEmail();
         if (authEmail != null) {
-            binding.userEmailTxt.setText(authEmail);
             binding.profileDetailEmailTxt.setText(authEmail);
         }
         
@@ -165,15 +163,6 @@ public class ProfileActivity extends BaseActivity {
                         // Only show "New user" if no name is set in profile
                         binding.userNameTxt.setText("New user");
                         binding.profileDetailNameTxt.setText("Not set");
-                    }
-                    
-                    String phone = profile.getPhoneNumber();
-                    if (phone != null && !phone.isEmpty()) {
-                        binding.userPhoneTxt.setText(phone);
-                        binding.profileDetailPhoneTxt.setText(phone);
-                    } else {
-                        binding.userPhoneTxt.setText("No phone on file");
-                        binding.profileDetailPhoneTxt.setText("Not set");
                     }
                     
                     // Update profile details section
@@ -221,9 +210,7 @@ public class ProfileActivity extends BaseActivity {
                     }
                 } else {
                     binding.userNameTxt.setText("New user");
-                    binding.userPhoneTxt.setText("No phone on file");
                     binding.profileDetailNameTxt.setText("Not set");
-                    binding.profileDetailPhoneTxt.setText("Not set");
                     if (authEmail != null) {
                         binding.profileDetailEmailTxt.setText(authEmail);
                     } else {

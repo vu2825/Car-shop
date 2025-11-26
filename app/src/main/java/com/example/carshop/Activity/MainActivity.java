@@ -42,6 +42,7 @@ import org.jspecify.annotations.NonNull;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -58,6 +59,7 @@ public class MainActivity extends BaseActivity implements CartManager.OnCartChan
     private String currentSearchQuery = "";
     private Double minPriceFilter, maxPriceFilter, minSpeedFilter, minEngineOutputFilter, minSeatFilter;
     private String selectedBrandFilter = "";
+    private boolean isPopularListExpanded = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -198,6 +200,7 @@ public class MainActivity extends BaseActivity implements CartManager.OnCartChan
                             allCars.add(car);
                         }
                     }
+                    Collections.sort(allCars, (c1, c2) -> Double.compare(c2.getRating(), c1.getRating()));
                 }
                 binding.progressBarPopular.setVisibility(View.GONE);
                 applyFilters();
@@ -260,6 +263,16 @@ public class MainActivity extends BaseActivity implements CartManager.OnCartChan
             Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
             v.startAnimation(flash);
             showFilterDialog();
+        });
+
+        binding.textView6.setOnClickListener(v -> {
+            isPopularListExpanded = !isPopularListExpanded;
+            if (isPopularListExpanded) {
+                binding.textView6.setText("Show less");
+            } else {
+                binding.textView6.setText("View all");
+            }
+            applyFilters();
         });
     }
 
@@ -391,7 +404,16 @@ public class MainActivity extends BaseActivity implements CartManager.OnCartChan
             if (!matchesBrand(car)) continue;
             filteredCars.add(car);
         }
-        carsAdapter.setItems(new ArrayList<>(filteredCars));
+
+        ArrayList<CarDomain> listToShow = new ArrayList<>();
+        if (isPopularListExpanded) {
+            listToShow.addAll(filteredCars);
+        } else {
+            for (int i = 0; i < filteredCars.size() && i < 6; i++) {
+                listToShow.add(filteredCars.get(i));
+            }
+        }
+        carsAdapter.setItems(listToShow);
     }
 
     private boolean matchesSearch(CarDomain car) {

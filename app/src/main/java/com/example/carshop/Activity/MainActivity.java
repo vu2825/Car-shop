@@ -312,10 +312,14 @@ public class MainActivity extends BaseActivity implements CartManager.OnCartChan
             chip.setTextColor(Color.parseColor("#1B1F2C"));
             orderStatusGroup.addView(chip);
 
-            new AlertDialog.Builder(MainActivity.this)
+            AlertDialog dialog = new AlertDialog.Builder(MainActivity.this)
                     .setView(dialogView)
                     .setPositiveButton("Close", null)
-                    .show();
+                    .create();
+            dialog.setOnShowListener(d -> {
+                dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(Color.RED);
+            });
+            dialog.show();
             return;
         }
 
@@ -392,10 +396,14 @@ public class MainActivity extends BaseActivity implements CartManager.OnCartChan
             }
         });
 
-        new AlertDialog.Builder(MainActivity.this)
+        AlertDialog dialog = new AlertDialog.Builder(MainActivity.this)
                 .setView(dialogView)
                 .setPositiveButton("Close", null)
-                .show();
+                .create();
+        dialog.setOnShowListener(d -> {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(Color.RED);
+        });
+        dialog.show();
 
     }
 

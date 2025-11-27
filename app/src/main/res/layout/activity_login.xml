@@ -83,13 +83,23 @@
         app:layout_constraintEnd_toEndOf="@+id/passwordLayout"
         app:layout_constraintTop_toBottomOf="@+id/passwordLayout" />
 
+    <CheckBox
+        android:id="@+id/rememberMeChk"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:text="Keep me signed in"
+        android:textColor="@color/white"
+        app:layout_constraintStart_toStartOf="@+id/passwordLayout"
+        app:layout_constraintTop_toBottomOf="@+id/forgotPasswordBtn" />
+
     <androidx.appcompat.widget.AppCompatButton
         android:id="@+id/loginBtn"
         style="@android:style/Widget.Button"
         android:layout_width="0dp"
         android:layout_height="55dp"
         android:layout_marginStart="24dp"
-        android:layout_marginTop="48dp"
+        android:layout_marginTop="24dp"
         android:layout_marginEnd="24dp"
         android:background="@drawable/white_bg"
         android:text="Login"
@@ -97,7 +107,7 @@
         android:textStyle="bold"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/forgotPasswordBtn" />
+        app:layout_constraintTop_toBottomOf="@+id/rememberMeChk" />
 
     <LinearLayout
         android:layout_width="wrap_content"

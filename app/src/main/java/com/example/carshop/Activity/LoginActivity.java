@@ -8,6 +8,8 @@ import android.view.animation.AnimationUtils;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
+import android.widget.CheckBox;
+import android.content.SharedPreferences;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -29,6 +31,7 @@ public class LoginActivity extends AppCompatActivity {
     private TextView signupBtn;
     private TextView forgotPasswordBtn;
     private FirebaseAuth mAuth;
+    private CheckBox rememberMeChk;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -36,6 +39,15 @@ public class LoginActivity extends AppCompatActivity {
         setContentView(R.layout.activity_login);
 
         mAuth = FirebaseAuth.getInstance();
+
+        SharedPreferences prefs = getSharedPreferences("app_prefs", MODE_PRIVATE);
+        boolean remember = prefs.getBoolean("remember_me", false);
+        FirebaseUser existing = mAuth.getCurrentUser();
+        if (remember && existing != null) {
+            startActivity(new Intent(LoginActivity.this, MainActivity.class));
+            finish();
+            return;
+        }
 
         initView();
         setVariable();
@@ -47,6 +59,7 @@ public class LoginActivity extends AppCompatActivity {
         loginBtn = findViewById(R.id.loginBtn);
         signupBtn = findViewById(R.id.signupTxt);
         forgotPasswordBtn = findViewById(R.id.forgotPasswordBtn);
+        rememberMeChk = findViewById(R.id.rememberMeChk);
     }
 
     private void setVariable() {
@@ -79,7 +92,9 @@ public class LoginActivity extends AppCompatActivity {
                                 } else {
                                     // Start data synchronization after successful login
                                     UserDataRepository.startSync();
-                                    
+                                    SharedPreferences prefs = getSharedPreferences("app_prefs", MODE_PRIVATE);
+                                    prefs.edit().putBoolean("remember_me", rememberMeChk != null && rememberMeChk.isChecked()).apply();
+
                                     startActivity(new Intent(LoginActivity.this, MainActivity.class));
                                     finish();
                                 }

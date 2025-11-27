@@ -46,7 +46,7 @@ import java.util.Locale;
 
 public class CartActivity extends BaseActivity implements CartManager.OnCartChangedListener {
     private RecyclerView cartView;
-    private TextView emptyTxt, totalFeeTxt, deliveryTxt, totalTxt;
+    private TextView emptyTxt, totalFeeTxt, deliveryTxt, totalTxt, clearAllTxt;
     private ImageView backBtn;
     private android.widget.Button checkoutBtn;
     private CartAdapter cartAdapter;
@@ -116,6 +116,7 @@ public class CartActivity extends BaseActivity implements CartManager.OnCartChan
         totalTxt = findViewById(R.id.totalTxt);
         backBtn = findViewById(R.id.imageView6);
         checkoutBtn = findViewById(R.id.checkoutBtn);
+        clearAllTxt = findViewById(R.id.clearAllTxt);
     }
 
     private void initList() {
@@ -154,6 +155,17 @@ public class CartActivity extends BaseActivity implements CartManager.OnCartChan
 
             showDeliveryInfoDialog();
         });
+
+        if (clearAllTxt != null) {
+            clearAllTxt.setOnClickListener(v -> {
+                Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+                clearAllTxt.startAnimation(flash);
+                cartManager.clear();
+                cartAdapter.notifyDataSetChanged();
+                calculateCart();
+                Toast.makeText(this, "All items cleared from cart", Toast.LENGTH_SHORT).show();
+            });
+        }
     }
 
     private void showDeliveryInfoDialog() {

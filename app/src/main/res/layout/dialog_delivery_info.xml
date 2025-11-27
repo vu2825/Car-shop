@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/white_bg"
@@ -14,22 +15,99 @@
             android:id="@+id/deliveryTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Delivery Information"
-            android:textStyle="bold"
-            android:textSize="24sp"
-            android:textColor="@color/black"
             android:gravity="center"
             android:paddingTop="12dp"
-            android:paddingBottom="20dp"/>
+            android:paddingBottom="20dp"
+            android:text="Delivery Information"
+            android:textColor="@color/black"
+            android:textSize="24sp"
+            android:textStyle="bold" />
 
         <TextView
+            android:id="@+id/savedAddressesLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Full Name"
+            android:text="Saved Addresses"
+            android:textStyle="bold"
+            android:textSize="16sp"
+            android:textColor="@color/black" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/addAddressChip"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Add address"
+            android:textColor="@color/black"
+            app:chipIcon="@drawable/ic_add"
+            app:chipIconTint="@color/black"
+            app:iconStartPadding="8dp"
+            app:chipBackgroundColor="@color/white"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="4dp" />
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/savedAddressesGroup"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="16dp"
+            app:singleLine="false"
+            app:chipSpacingHorizontal="8dp"
+            app:chipSpacingVertical="8dp" />
+
+        <TextView
+            android:id="@+id/selectedAddressLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Selected Address"
             android:textStyle="bold"
             android:textSize="16sp"
             android:textColor="@color/black"
             android:layout_marginBottom="8dp" />
+
+        <LinearLayout
+            android:id="@+id/selectedAddressBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="@drawable/white_bg"
+            android:padding="12dp"
+            android:layout_marginBottom="16dp">
+
+            <TextView
+                android:id="@+id/selectedNamePhoneTxt"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="@color/black"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/selectedAddressTxt"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:textColor="@color/black"
+                android:textSize="14sp" />
+
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/deleteSelectedBtn"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Delete selected"
+            android:enabled="false"
+            android:layout_marginBottom="12dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:text="Full Name"
+            android:textColor="@color/black"
+            android:textSize="16sp"
+            android:textStyle="bold" />
 
         <EditText
             android:id="@+id/fullNameEdt"
@@ -46,11 +124,11 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
             android:text="Phone Number"
-            android:textStyle="bold"
-            android:textSize="16sp"
             android:textColor="@color/black"
-            android:layout_marginBottom="8dp" />
+            android:textSize="16sp"
+            android:textStyle="bold" />
 
         <EditText
             android:id="@+id/phoneEdt"
@@ -67,11 +145,11 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
             android:text="Address"
-            android:textStyle="bold"
-            android:textSize="16sp"
             android:textColor="@color/black"
-            android:layout_marginBottom="8dp" />
+            android:textSize="16sp"
+            android:textStyle="bold" />
 
         <EditText
             android:id="@+id/addressEdt"
@@ -88,11 +166,11 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
             android:text="Postal Code"
-            android:textStyle="bold"
-            android:textSize="16sp"
             android:textColor="@color/black"
-            android:layout_marginBottom="8dp" />
+            android:textSize="16sp"
+            android:textStyle="bold" />
 
         <EditText
             android:id="@+id/postalCodeEdt"
@@ -109,11 +187,11 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
             android:text="Note (optional)"
-            android:textStyle="bold"
-            android:textSize="16sp"
             android:textColor="@color/black"
-            android:layout_marginBottom="8dp" />
+            android:textSize="16sp"
+            android:textStyle="bold" />
 
         <EditText
             android:id="@+id/noteEdt"
@@ -125,6 +203,14 @@
             android:padding="8dp"
             android:textColor="@color/black"
             android:textColorHint="#80000000" />
+
+        <CheckBox
+            android:id="@+id/saveAddressChk"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Save this address"
+            android:textColor="@color/black" />
 
     </LinearLayout>
 </ScrollView>

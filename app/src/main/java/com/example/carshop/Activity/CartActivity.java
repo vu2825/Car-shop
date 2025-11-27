@@ -33,11 +33,14 @@ import com.example.carshop.Domain.UserProfile;
 import com.example.carshop.Manager.CartManager;
 import com.example.carshop.Manager.FavoritesManager;
 import com.example.carshop.R;
+import com.google.android.material.chip.Chip;
+import com.google.android.material.chip.ChipGroup;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
 
 import java.text.NumberFormat;
@@ -147,12 +150,6 @@ public class CartActivity extends BaseActivity implements CartManager.OnCartChan
                 return;
             }
 
-            FirebaseUser user = auth.getCurrentUser();
-            if (user == null) {
-                redirectToLogin();
-                return;
-            }
-
             showDeliveryInfoDialog();
         });
 
@@ -176,11 +173,126 @@ public class CartActivity extends BaseActivity implements CartManager.OnCartChan
         final EditText addressEdt = dialogView.findViewById(R.id.addressEdt);
         final EditText postalCodeEdt = dialogView.findViewById(R.id.postalCodeEdt);
         final EditText noteEdt = dialogView.findViewById(R.id.noteEdt);
+        final android.widget.CheckBox saveAddressChk = dialogView.findViewById(R.id.saveAddressChk);
+        final ChipGroup savedGroup = dialogView.findViewById(R.id.savedAddressesGroup);
+        final Chip addAddressChip = dialogView.findViewById(R.id.addAddressChip);
+        final TextView selectedNamePhoneTxt = dialogView.findViewById(R.id.selectedNamePhoneTxt);
+        final TextView selectedAddressTxt = dialogView.findViewById(R.id.selectedAddressTxt);
+        final android.widget.Button deleteSelectedBtn = dialogView.findViewById(R.id.deleteSelectedBtn);
+        final String[] selectedKey = new String[1];
+        final DatabaseReference[] addressesRefHolder = new DatabaseReference[1];
+
+        addAddressChip.setOnClickListener(v -> {
+            fullNameEdt.setText("");
+            phoneEdt.setText("");
+            addressEdt.setText("");
+            postalCodeEdt.setText("");
+            noteEdt.setText("");
+            if (saveAddressChk != null) saveAddressChk.setChecked(true);
+            Toast.makeText(CartActivity.this, "Enter address details below, then Confirm to save", Toast.LENGTH_SHORT).show();
+            if (selectedNamePhoneTxt != null) selectedNamePhoneTxt.setText("");
+            if (selectedAddressTxt != null) selectedAddressTxt.setText("");
+        });
 
         if (currentUserProfile != null) {
             fullNameEdt.setText(currentUserProfile.getFullName());
             phoneEdt.setText(currentUserProfile.getPhoneNumber());
             addressEdt.setText(currentUserProfile.getLocation());
+        }
+
+        FirebaseUser user = auth.getCurrentUser();
+        if (user == null) {
+            if (saveAddressChk != null) saveAddressChk.setEnabled(false);
+            if (savedGroup != null) {
+                Chip chip = new Chip(CartActivity.this);
+                chip.setText("Sign in to view saved addresses");
+                chip.setEnabled(false);
+                savedGroup.addView(chip);
+            }
+            if (deleteSelectedBtn != null) deleteSelectedBtn.setEnabled(false);
+        } else {
+            DatabaseReference addrRef = FirebaseDatabase.getInstance().getReference("userData")
+                    .child(user.getUid()).child("addresses");
+            addressesRefHolder[0] = addrRef;
+            addrRef.addListenerForSingleValueEvent(new ValueEventListener() {
+                @Override
+                public void onDataChange(@NonNull DataSnapshot snapshot) {
+                    savedGroup.removeAllViews();
+                    ArrayList<DataSnapshot> list = new ArrayList<>();
+                    for (DataSnapshot child : snapshot.getChildren()) {
+                        list.add(child);
+                    }
+                    for (DataSnapshot child : list) {
+                        String f = child.child("fullName").getValue(String.class);
+                        String p = child.child("phone").getValue(String.class);
+                        String a = child.child("address").getValue(String.class);
+                        String pc = child.child("postalCode").getValue(String.class);
+                        String n = child.child("note").getValue(String.class);
+                        String key = child.getKey();
+                        String text = (f == null ? "" : f) + " • " + (a == null ? "" : a);
+                        Chip chip = new Chip(CartActivity.this);
+                        chip.setText(text);
+                        chip.setChipBackgroundColor(android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor("#EDE7F6")));
+                        chip.setTextColor(android.graphics.Color.parseColor("#1B1F2C"));
+                        chip.setTag(key);
+                        chip.setOnClickListener(v -> {
+                            if (f != null) fullNameEdt.setText(f);
+                            if (p != null) phoneEdt.setText(p);
+                            if (a != null) addressEdt.setText(a);
+                            if (pc != null) postalCodeEdt.setText(pc);
+                            if (n != null) noteEdt.setText(n);
+                            if (selectedNamePhoneTxt != null) {
+                                selectedNamePhoneTxt.setText((f == null ? "" : f) + " | " + (p == null ? "" : p));
+                            }
+                            if (selectedAddressTxt != null) {
+                                selectedAddressTxt.setText(a == null ? "" : a);
+                            }
+                            selectedKey[0] = key;
+                            if (deleteSelectedBtn != null) deleteSelectedBtn.setEnabled(true);
+                        });
+                        savedGroup.addView(chip);
+                    }
+                    if (savedGroup.getChildCount() == 0) {
+                        Chip chip = new Chip(CartActivity.this);
+                        chip.setText("No saved addresses");
+                        chip.setEnabled(false);
+                        savedGroup.addView(chip);
+                    }
+                }
+
+                @Override
+                public void onCancelled(@NonNull DatabaseError error) {
+                }
+            });
+            if (deleteSelectedBtn != null) {
+                deleteSelectedBtn.setOnClickListener(v -> {
+                    String k = selectedKey[0];
+                    DatabaseReference ref = addressesRefHolder[0];
+                    if (k == null || ref == null) {
+                        Toast.makeText(CartActivity.this, "Select an address to delete", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    ref.child(k).removeValue();
+                    for (int i = 0; i < savedGroup.getChildCount(); i++) {
+                        View childView = savedGroup.getChildAt(i);
+                        Object tag = childView.getTag();
+                        if (tag != null && tag.equals(k)) {
+                            savedGroup.removeView(childView);
+                            break;
+                        }
+                    }
+                    selectedKey[0] = null;
+                    if (selectedNamePhoneTxt != null) selectedNamePhoneTxt.setText("");
+                    if (selectedAddressTxt != null) selectedAddressTxt.setText("");
+                    fullNameEdt.setText("");
+                    phoneEdt.setText("");
+                    addressEdt.setText("");
+                    postalCodeEdt.setText("");
+                    noteEdt.setText("");
+                    deleteSelectedBtn.setEnabled(false);
+                    Toast.makeText(CartActivity.this, "Address deleted", Toast.LENGTH_SHORT).show();
+                });
+            }
         }
 
         AlertDialog dialog = new AlertDialog.Builder(this)
@@ -196,7 +308,20 @@ public class CartActivity extends BaseActivity implements CartManager.OnCartChan
                         Toast.makeText(CartActivity.this, "Please fill all required fields", Toast.LENGTH_SHORT).show();
                         return;
                     }
-
+                    if (saveAddressChk != null && saveAddressChk.isChecked()) {
+                        FirebaseUser u = auth.getCurrentUser();
+                        if (u != null) {
+                            DatabaseReference addrRef = FirebaseDatabase.getInstance().getReference("userData")
+                                    .child(u.getUid()).child("addresses");
+                            java.util.HashMap<String, Object> entry = new java.util.HashMap<>();
+                            entry.put("fullName", fullName);
+                            entry.put("phone", phone);
+                            entry.put("address", address);
+                            entry.put("postalCode", postalCode);
+                            entry.put("note", note);
+                            addrRef.push().setValue(entry);
+                        }
+                    }
                     placeOrder(fullName, phone, address, postalCode, note);
                 })
                 .setNegativeButton("Cancel", null)
@@ -212,7 +337,10 @@ public class CartActivity extends BaseActivity implements CartManager.OnCartChan
                     .setTextColor(Color.parseColor("#666666"));
         });
 
-        dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        }
+        dialog.setCanceledOnTouchOutside(false);
         dialog.show();
     }
 
@@ -234,7 +362,11 @@ public class CartActivity extends BaseActivity implements CartManager.OnCartChan
         checkoutBtn.setText("Placing order...");
 
         FirebaseUser user = auth.getCurrentUser();
-        if (user == null) return;
+        if (user == null) {
+            Toast.makeText(CartActivity.this, "Please log in to place an order", Toast.LENGTH_SHORT).show();
+            redirectToLogin();
+            return;
+        }
 
         OrderDomain order = new OrderDomain();
         order.setUserId(user.getUid());

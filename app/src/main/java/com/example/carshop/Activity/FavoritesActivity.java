@@ -27,6 +27,7 @@ import java.util.ArrayList;
 public class FavoritesActivity extends BaseActivity implements FavoritesManager.OnFavoritesChangedListener {
     private RecyclerView favoritesView;
     private TextView emptyTxt;
+    private TextView clearAllTxt;
     private ImageView backBtn;
     private FavoritesAdapter favoritesAdapter;
     private ArrayList<CarDomain> favorites;
@@ -53,6 +54,7 @@ public class FavoritesActivity extends BaseActivity implements FavoritesManager.
         favoritesView = findViewById(R.id.favoritesView);
         emptyTxt = findViewById(R.id.emptyTxt);
         backBtn = findViewById(R.id.imageView6);
+        clearAllTxt = findViewById(R.id.clearAllTxt);
     }
 
     private void initList() {
@@ -73,6 +75,13 @@ public class FavoritesActivity extends BaseActivity implements FavoritesManager.
             Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
             backBtn.startAnimation(flash);
             finish();
+        });
+
+        clearAllTxt.setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            clearAllTxt.startAnimation(flash);
+            favoritesManager.clear();
+            refreshFavorites();
         });
     }
 

@@ -3,6 +3,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
+    android:background="@drawable/white_bg"
     android:padding="16dp">
 
     <TextView
@@ -12,11 +13,49 @@
         android:textSize="20sp"
         android:textStyle="bold" />
 
+    <RadioGroup
+        android:id="@+id/cancelReasonGroup"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp">
+
+        <RadioButton
+            android:id="@+id/reason_change_mind"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Customer changed their mind / no longer wants to buy" />
+
+        <RadioButton
+            android:id="@+id/reason_wrong_product"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Wrong product ordered (color, size, quantity...)" />
+
+        <RadioButton
+            android:id="@+id/reason_long_delivery"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Delivery time too long" />
+
+        <RadioButton
+            android:id="@+id/reason_payment_failed"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Payment failed or payment error" />
+
+        <RadioButton
+            android:id="@+id/reason_other"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Other" />
+    </RadioGroup>
+
     <EditText
         android:id="@+id/cancelReasonEdt"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:hint="Please provide a reason for cancellation" />
+        android:layout_marginTop="12dp"
+        android:hint="Enter the reason for cancellation"
+        android:visibility="gone" />
 
 </LinearLayout>

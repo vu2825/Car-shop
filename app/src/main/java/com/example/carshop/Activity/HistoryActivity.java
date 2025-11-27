@@ -198,8 +198,14 @@ public class HistoryActivity extends BaseActivity implements OrdersAdapter.OnOrd
                     }
                 });
             });
+            android.widget.Button negative = dialog.getButton(AlertDialog.BUTTON_NEGATIVE);
+            android.widget.Button positive = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+            if (negative != null) negative.setTextColor(android.graphics.Color.parseColor("#E53935"));
+            if (positive != null) positive.setTextColor(android.graphics.Color.parseColor("#4CAF50"));
         });
-
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
+        }
         dialog.show();
     }
 
@@ -231,7 +237,7 @@ public class HistoryActivity extends BaseActivity implements OrdersAdapter.OnOrd
         postalCodeEdt.setText(order.getPostalCode());
         noteEdt.setText(order.getNote());
 
-        new AlertDialog.Builder(this)
+        AlertDialog addressDialog = new AlertDialog.Builder(this)
                 .setView(dialogView)
                 .setPositiveButton("Confirm", (d, w) -> {
                     String fullName = fullNameEdt.getText().toString().trim();
@@ -258,22 +264,51 @@ public class HistoryActivity extends BaseActivity implements OrdersAdapter.OnOrd
                     });
                 })
                 .setNegativeButton("Cancel", null)
-                .show();
+                .create();
+        addressDialog.setOnShowListener(d -> {
+            android.widget.Button negative = addressDialog.getButton(AlertDialog.BUTTON_NEGATIVE);
+            android.widget.Button positive = addressDialog.getButton(AlertDialog.BUTTON_POSITIVE);
+            if (negative != null) negative.setTextColor(android.graphics.Color.parseColor("#E53935"));
+            if (positive != null) positive.setTextColor(android.graphics.Color.parseColor("#4CAF50"));
+        });
+        if (addressDialog.getWindow() != null) {
+            addressDialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
+        }
+        addressDialog.show();
     }
 
     @Override
     public void onCancelOrder(OrderDomain order) {
         View dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_cancel_order, null);
         final EditText reasonEdt = dialogView.findViewById(R.id.cancelReasonEdt);
+        final android.widget.RadioGroup reasonGroup = dialogView.findViewById(R.id.cancelReasonGroup);
+        final android.widget.RadioButton rbOther = dialogView.findViewById(R.id.reason_other);
 
-        new AlertDialog.Builder(this)
+        reasonGroup.setOnCheckedChangeListener((group, checkedId) -> {
+            boolean otherSelected = checkedId == R.id.reason_other;
+            reasonEdt.setVisibility(otherSelected ? View.VISIBLE : View.GONE);
+        });
+
+        AlertDialog cancelDialog = new AlertDialog.Builder(this)
                 .setView(dialogView)
                 .setPositiveButton("Confirm", (d, w) -> {
-                    String reason = reasonEdt.getText().toString().trim();
-                    if (reason.isEmpty()) {
-                        Toast.makeText(HistoryActivity.this, "Please provide a reason for cancellation", Toast.LENGTH_SHORT).show();
+                    int selectedId = reasonGroup.getCheckedRadioButtonId();
+                    if (selectedId == -1) {
+                        Toast.makeText(HistoryActivity.this, "Please select a cancellation reason", Toast.LENGTH_SHORT).show();
                         return;
                     }
+                    String reason;
+                    if (selectedId == R.id.reason_other) {
+                        reason = reasonEdt.getText().toString().trim();
+                        if (reason.isEmpty()) {
+                            Toast.makeText(HistoryActivity.this, "Please enter the reason for cancellation", Toast.LENGTH_SHORT).show();
+                            return;
+                        }
+                    } else {
+                        android.widget.RadioButton selected = dialogView.findViewById(selectedId);
+                        reason = selected.getText().toString();
+                    }
+
                     OrderRepository.cancelOrder(order.getId(), reason, new OrderRepository.OrderOperationCallback() {
                         @Override
                         public void onSuccess() {
@@ -287,6 +322,16 @@ public class HistoryActivity extends BaseActivity implements OrdersAdapter.OnOrd
                     });
                 })
                 .setNegativeButton("Cancel", null)
-                .show();
+                .create();
+        cancelDialog.setOnShowListener(d -> {
+            android.widget.Button negative = cancelDialog.getButton(AlertDialog.BUTTON_NEGATIVE);
+            android.widget.Button positive = cancelDialog.getButton(AlertDialog.BUTTON_POSITIVE);
+            if (negative != null) negative.setTextColor(android.graphics.Color.parseColor("#E53935"));
+            if (positive != null) positive.setTextColor(android.graphics.Color.parseColor("#4CAF50"));
+        });
+        if (cancelDialog.getWindow() != null) {
+            cancelDialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
+        }
+        cancelDialog.show();
     }
 }

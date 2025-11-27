@@ -70,6 +70,22 @@ public class FavoritesAdapter extends RecyclerView.Adapter<FavoritesAdapter.View
             }
             return true;
         });
+
+        if (holder.binding.favoriteRemoveBtn != null) {
+            holder.binding.favoriteRemoveBtn.setVisibility(android.view.View.VISIBLE);
+            holder.binding.favoriteRemoveBtn.setOnClickListener(v -> {
+                FavoritesManager favoritesManager = FavoritesManager.getInstance();
+                favoritesManager.removeFromFavorites(car);
+                int adapterPosition = holder.getAdapterPosition();
+                if (adapterPosition != RecyclerView.NO_POSITION) {
+                    items.remove(adapterPosition);
+                    notifyItemRemoved(adapterPosition);
+                }
+                if (listener != null) {
+                    listener.onFavoriteRemoved();
+                }
+            });
+        }
     }
 
     @Override

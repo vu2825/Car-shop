@@ -324,38 +324,69 @@ public class MainActivity extends BaseActivity implements CartManager.OnCartChan
         }
 
         DatabaseReference ordersRef = database.getReference("orders");
-        ordersRef.orderByChild("userEmail").equalTo(currentUser.getEmail()).limitToLast(5).addListenerForSingleValueEvent(new ValueEventListener() {
+        ordersRef.orderByChild("userEmail").equalTo(currentUser.getEmail()).addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
+                ArrayList<OrderDomain> orders = new ArrayList<>();
+                for (DataSnapshot orderSnapshot : snapshot.getChildren()) {
+                    OrderDomain order = orderSnapshot.getValue(OrderDomain.class);
+                    if (order != null) orders.add(order);
+                }
+                Collections.sort(orders, (a, b) -> Long.compare(b.getCreatedAt(), a.getCreatedAt()));
                 orderStatusGroup.removeAllViews();
-                if (snapshot.exists()) {
-                    for (DataSnapshot orderSnapshot : snapshot.getChildren()) {
-                        OrderDomain order = orderSnapshot.getValue(OrderDomain.class);
-                        if (order != null && order.getItems() != null && !order.getItems().isEmpty()) {
-                            List<String> productTitles = new ArrayList<>();
-                            for (CartDomain item : order.getItems()) {
-                                if (item.getCar() != null && item.getCar().getTitle() != null) {
-                                    productTitles.add(item.getCar().getTitle());
-                                }
-                            }
-                            if (!productTitles.isEmpty()) {
-                                String products = TextUtils.join(", ", productTitles);
-                                Chip chip = new Chip(MainActivity.this);
-                                chip.setText(products + "  •  Status: " + order.getStatus());
-                                chip.setClickable(false);
-                                chip.setCheckable(false);
-                                chip.setMaxLines(1);
-                                chip.setEllipsize(TextUtils.TruncateAt.END);
-                                ChipGroup.LayoutParams lp = new ChipGroup.LayoutParams(
-                                        ChipGroup.LayoutParams.MATCH_PARENT,
-                                        ChipGroup.LayoutParams.WRAP_CONTENT
-                                );
-                                chip.setLayoutParams(lp);
-                                styleStatusChip(chip, order.getStatus());
-                                orderStatusGroup.addView(chip);
-                            }
+                int count = 0;
+                for (OrderDomain order : orders) {
+                    if (order.getItems() == null || order.getItems().isEmpty()) continue;
+                    List<String> productTitles = new ArrayList<>();
+                    for (CartDomain item : order.getItems()) {
+                        if (item.getCar() != null && item.getCar().getTitle() != null) {
+                            productTitles.add(item.getCar().getTitle());
                         }
                     }
+                    if (productTitles.isEmpty()) continue;
+                    String products = TextUtils.join(", ", productTitles);
+                    String time = new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault()).format(new Date(order.getCreatedAt()));
+                    Chip chip = new Chip(MainActivity.this);
+                    chip.setText(time + "  •  " + products + "  •  Status: " + (order.getStatus() != null ? order.getStatus() : ""));
+                    chip.setClickable(false);
+                    chip.setCheckable(false);
+                    chip.setMaxLines(1);
+                    chip.setEllipsize(TextUtils.TruncateAt.END);
+                    ChipGroup.LayoutParams lp = new ChipGroup.LayoutParams(
+                            ChipGroup.LayoutParams.MATCH_PARENT,
+                            ChipGroup.LayoutParams.WRAP_CONTENT
+                    );
+                    chip.setLayoutParams(lp);
+                    styleStatusChip(chip, order.getStatus());
+                    chip.setClickable(true);
+                    chip.setOnClickListener(v -> {
+                        View detailView = LayoutInflater.from(MainActivity.this).inflate(R.layout.dialog_notification_detail, null);
+                        TextView fullText = detailView.findViewById(R.id.notificationFullText);
+                        StringBuilder sb = new StringBuilder();
+                        sb.append(time).append("\n");
+                        sb.append("Status: ").append(order.getStatus() != null ? order.getStatus() : "").append("\n\n");
+                        sb.append("Products:\n");
+                        for (String t : productTitles) {
+                            sb.append("• ").append(t).append("\n");
+                        }
+                        fullText.setText(sb.toString());
+
+                        AlertDialog detailDialog = new AlertDialog.Builder(MainActivity.this)
+                                .setView(detailView)
+                                .setNegativeButton("Close", null)
+                                .create();
+                        detailDialog.setOnShowListener(dd -> {
+                            android.widget.Button negative = detailDialog.getButton(AlertDialog.BUTTON_NEGATIVE);
+                            if (negative != null) negative.setTextColor(Color.parseColor("#E53935"));
+                        });
+                        if (detailDialog.getWindow() != null) {
+                            detailDialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+                        }
+                        detailDialog.show();
+                    });
+                    orderStatusGroup.addView(chip);
+                    count++;
+                    if (count >= 5) break;
                 }
                 if (orderStatusGroup.getChildCount() == 0) {
                     Chip chip = new Chip(MainActivity.this);
@@ -373,7 +404,6 @@ public class MainActivity extends BaseActivity implements CartManager.OnCartChan
                     chip.setTextColor(Color.parseColor("#1B1F2C"));
                     orderStatusGroup.addView(chip);
                 }
-
             }
 
             @Override
@@ -403,6 +433,9 @@ public class MainActivity extends BaseActivity implements CartManager.OnCartChan
         dialog.setOnShowListener(d -> {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(Color.RED);
         });
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        }
         dialog.show();
 
     }

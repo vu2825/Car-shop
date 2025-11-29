@@ -91,6 +91,9 @@
         <activity
             android:name=".Activity.AddListingActivity"
             android:exported="false" />
+        <activity
+            android:name=".Activity.CompareActivity"
+            android:exported="false" />
     </application>
 
 </manifest>

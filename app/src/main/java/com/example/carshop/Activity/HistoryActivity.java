@@ -5,6 +5,8 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.animation.Animation;
+import android.view.animation.AnimationUtils;
 import android.widget.EditText;
 import android.widget.RatingBar;
 import android.widget.TextView;
@@ -114,18 +116,35 @@ public class HistoryActivity extends BaseActivity implements OrdersAdapter.OnOrd
 
     private void setupBottomNavigation() {
         findViewById(R.id.homeBtn).setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            v.startAnimation(flash);
+
             Intent intent = new Intent(HistoryActivity.this, MainActivity.class);
             intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivity(intent);
             finish();
         });
 
-        findViewById(R.id.favoritesBtn).setOnClickListener(v -> startActivity(new Intent(HistoryActivity.this, FavoritesActivity.class)));
-        findViewById(R.id.cartBtn).setOnClickListener(v -> startActivity(new Intent(HistoryActivity.this, CartActivity.class)));
+        findViewById(R.id.favoritesBtn).setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            v.startAnimation(flash);
+            startActivity(new Intent(HistoryActivity.this, FavoritesActivity.class));
+        });
+        findViewById(R.id.cartBtn).setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            v.startAnimation(flash);
+            startActivity(new Intent(HistoryActivity.this, CartActivity.class));
+        });
         findViewById(R.id.historyBtn).setOnClickListener(v -> {
             // already here
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            v.startAnimation(flash);
         });
-        findViewById(R.id.profileBtn).setOnClickListener(v -> startActivity(new Intent(HistoryActivity.this, ProfileActivity.class)));
+        findViewById(R.id.profileBtn).setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            v.startAnimation(flash);
+            startActivity(new Intent(HistoryActivity.this, ProfileActivity.class));
+        });
 
         updateBottomNavigationBadges();
     }

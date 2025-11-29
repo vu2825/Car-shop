@@ -22,6 +22,8 @@ import com.example.carshop.Manager.CartManager;
 import com.example.carshop.Manager.FavoritesManager;
 import com.example.carshop.R;
 import com.example.carshop.databinding.ActivityHistoryBinding;
+import com.google.android.material.chip.Chip;
+import com.google.android.material.chip.ChipGroup;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.database.DataSnapshot;
@@ -230,12 +232,123 @@ public class HistoryActivity extends BaseActivity implements OrdersAdapter.OnOrd
         final EditText addressEdt = dialogView.findViewById(R.id.addressEdt);
         final EditText postalCodeEdt = dialogView.findViewById(R.id.postalCodeEdt);
         final EditText noteEdt = dialogView.findViewById(R.id.noteEdt);
+        final android.widget.CheckBox saveAddressChk = dialogView.findViewById(R.id.saveAddressChk);
+        final ChipGroup savedGroup = dialogView.findViewById(R.id.savedAddressesGroup);
+        final Chip addAddressChip = dialogView.findViewById(R.id.addAddressChip);
+        final TextView selectedNamePhoneTxt = dialogView.findViewById(R.id.selectedNamePhoneTxt);
+        final TextView selectedAddressTxt = dialogView.findViewById(R.id.selectedAddressTxt);
+        final android.widget.Button deleteSelectedBtn = dialogView.findViewById(R.id.deleteSelectedBtn);
+        final String[] selectedKey = new String[1];
+        final DatabaseReference[] addressesRefHolder = new DatabaseReference[1];
 
         fullNameEdt.setText(order.getFullName());
         phoneEdt.setText(order.getPhone());
         addressEdt.setText(order.getAddress());
         postalCodeEdt.setText(order.getPostalCode());
         noteEdt.setText(order.getNote());
+
+        if (addAddressChip != null) {
+            addAddressChip.setOnClickListener(v -> {
+                fullNameEdt.setText("");
+                phoneEdt.setText("");
+                addressEdt.setText("");
+                postalCodeEdt.setText("");
+                noteEdt.setText("");
+                if (saveAddressChk != null) saveAddressChk.setChecked(true);
+                if (selectedNamePhoneTxt != null) selectedNamePhoneTxt.setText("");
+                if (selectedAddressTxt != null) selectedAddressTxt.setText("");
+                selectedKey[0] = null;
+                if (deleteSelectedBtn != null) deleteSelectedBtn.setEnabled(false);
+            });
+        }
+
+        FirebaseUser u = auth.getCurrentUser();
+        if (u != null && savedGroup != null) {
+            DatabaseReference addrRef = database.getReference("userData").child(u.getUid()).child("addresses");
+            addressesRefHolder[0] = addrRef;
+            ValueEventListener addrListener = new ValueEventListener() {
+                @Override
+                public void onDataChange(@NonNull DataSnapshot snapshot) {
+                    savedGroup.removeAllViews();
+                    java.util.ArrayList<DataSnapshot> list = new java.util.ArrayList<>();
+                    for (DataSnapshot child : snapshot.getChildren()) list.add(child);
+                    for (DataSnapshot child : list) {
+                        String f = child.child("fullName").getValue(String.class);
+                        String p = child.child("phone").getValue(String.class);
+                        String a = child.child("address").getValue(String.class);
+                        String pc = child.child("postalCode").getValue(String.class);
+                        String n = child.child("note").getValue(String.class);
+                        String key = child.getKey();
+                        String text = (f == null ? "" : f) + " • " + (a == null ? "" : a);
+                        Chip chip = new Chip(HistoryActivity.this);
+                        chip.setText(text);
+                        chip.setChipBackgroundColor(android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor("#EDE7F6")));
+                        chip.setTextColor(android.graphics.Color.parseColor("#1B1F2C"));
+                        chip.setTag(key);
+                        chip.setOnClickListener(v -> {
+                            if (f != null) fullNameEdt.setText(f);
+                            if (p != null) phoneEdt.setText(p);
+                            if (a != null) addressEdt.setText(a);
+                            if (pc != null) postalCodeEdt.setText(pc);
+                            if (n != null) noteEdt.setText(n);
+                            if (selectedNamePhoneTxt != null) {
+                                selectedNamePhoneTxt.setText((f == null ? "" : f) + " | " + (p == null ? "" : p));
+                            }
+                            if (selectedAddressTxt != null) {
+                                selectedAddressTxt.setText(a == null ? "" : a);
+                            }
+                            selectedKey[0] = key;
+                            if (deleteSelectedBtn != null) deleteSelectedBtn.setEnabled(true);
+                        });
+                        savedGroup.addView(chip);
+                    }
+                    if (savedGroup.getChildCount() == 0) {
+                        Chip chip = new Chip(HistoryActivity.this);
+                        chip.setText("No saved addresses");
+                        chip.setEnabled(false);
+                        savedGroup.addView(chip);
+                    }
+                }
+
+                @Override
+                public void onCancelled(@NonNull DatabaseError error) {}
+            };
+            addrRef.addValueEventListener(addrListener);
+            dialogListeners.add(new ListenerBinding(addrRef, addrListener));
+
+            if (deleteSelectedBtn != null) {
+                deleteSelectedBtn.setOnClickListener(v -> {
+                    String k = selectedKey[0];
+                    DatabaseReference ref = addressesRefHolder[0];
+                    if (k == null || ref == null) {
+                        Toast.makeText(HistoryActivity.this, "Select an address to delete", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    ref.child(k).removeValue();
+                    for (int i = 0; i < savedGroup.getChildCount(); i++) {
+                        View childView = savedGroup.getChildAt(i);
+                        Object tag = childView.getTag();
+                        if (tag != null && tag.equals(k)) {
+                            savedGroup.removeView(childView);
+                            break;
+                        }
+                    }
+                    selectedKey[0] = null;
+                    if (selectedNamePhoneTxt != null) selectedNamePhoneTxt.setText("");
+                    if (selectedAddressTxt != null) selectedAddressTxt.setText("");
+                    deleteSelectedBtn.setEnabled(false);
+                    Toast.makeText(HistoryActivity.this, "Address deleted", Toast.LENGTH_SHORT).show();
+                });
+            }
+        } else {
+            if (savedGroup != null) {
+                Chip chip = new Chip(HistoryActivity.this);
+                chip.setText("Sign in to view saved addresses");
+                chip.setEnabled(false);
+                savedGroup.addView(chip);
+            }
+            if (deleteSelectedBtn != null) deleteSelectedBtn.setEnabled(false);
+        }
 
         AlertDialog addressDialog = new AlertDialog.Builder(this)
                 .setView(dialogView)
@@ -249,6 +362,27 @@ public class HistoryActivity extends BaseActivity implements OrdersAdapter.OnOrd
                     if (fullName.isEmpty() || phone.isEmpty() || address.isEmpty() || postalCode.isEmpty()) {
                         Toast.makeText(HistoryActivity.this, "Please fill all required fields", Toast.LENGTH_SHORT).show();
                         return;
+                    }
+
+                    if (saveAddressChk != null && saveAddressChk.isChecked()) {
+                        FirebaseUser cu = auth.getCurrentUser();
+                        if (cu != null) {
+                            DatabaseReference addrRef = addressesRefHolder[0] != null
+                                    ? addressesRefHolder[0]
+                                    : database.getReference("userData").child(cu.getUid()).child("addresses");
+                            java.util.HashMap<String, Object> entry = new java.util.HashMap<>();
+                            entry.put("fullName", fullName);
+                            entry.put("phone", phone);
+                            entry.put("address", address);
+                            entry.put("postalCode", postalCode);
+                            entry.put("note", note);
+                            String key = selectedKey[0];
+                            if (key != null && !key.isEmpty()) {
+                                addrRef.child(key).setValue(entry);
+                            } else {
+                                addrRef.push().setValue(entry);
+                            }
+                        }
                     }
 
                     OrderRepository.updateOrderAddress(order.getId(), fullName, phone, address, postalCode, note, new OrderRepository.OrderOperationCallback() {
@@ -274,7 +408,21 @@ public class HistoryActivity extends BaseActivity implements OrdersAdapter.OnOrd
         if (addressDialog.getWindow() != null) {
             addressDialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
         }
+        addressDialog.setCanceledOnTouchOutside(false);
+        addressDialog.setOnDismissListener(d -> {
+            for (ListenerBinding lb : dialogListeners) {
+                if (lb.ref != null && lb.listener != null) lb.ref.removeEventListener(lb.listener);
+            }
+            dialogListeners.clear();
+        });
         addressDialog.show();
+    }
+
+    private final java.util.List<ListenerBinding> dialogListeners = new java.util.ArrayList<>();
+    private static class ListenerBinding {
+        final DatabaseReference ref;
+        final ValueEventListener listener;
+        ListenerBinding(DatabaseReference r, ValueEventListener l) { this.ref = r; this.listener = l; }
     }
 
     @Override

@@ -311,15 +311,21 @@ public class CartActivity extends BaseActivity implements CartManager.OnCartChan
                     if (saveAddressChk != null && saveAddressChk.isChecked()) {
                         FirebaseUser u = auth.getCurrentUser();
                         if (u != null) {
-                            DatabaseReference addrRef = FirebaseDatabase.getInstance().getReference("userData")
-                                    .child(u.getUid()).child("addresses");
+                            DatabaseReference addrRef = addressesRefHolder[0] != null
+                                    ? addressesRefHolder[0]
+                                    : FirebaseDatabase.getInstance().getReference("userData").child(u.getUid()).child("addresses");
                             java.util.HashMap<String, Object> entry = new java.util.HashMap<>();
                             entry.put("fullName", fullName);
                             entry.put("phone", phone);
                             entry.put("address", address);
                             entry.put("postalCode", postalCode);
                             entry.put("note", note);
-                            addrRef.push().setValue(entry);
+                            String key = selectedKey[0];
+                            if (key != null && !key.isEmpty()) {
+                                addrRef.child(key).setValue(entry);
+                            } else {
+                                addrRef.push().setValue(entry);
+                            }
                         }
                     }
                     placeOrder(fullName, phone, address, postalCode, note);

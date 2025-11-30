@@ -12,6 +12,7 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.example.carshop.Adapter.AdminUsersAdapter;
+import com.example.carshop.Data.NotificationRepository;
 import com.example.carshop.Domain.UserProfile;
 import com.example.carshop.R;
 import com.example.carshop.databinding.ActivityAdminUsersBinding;
@@ -214,6 +215,7 @@ public class AdminUsersActivity extends BaseActivity {
                             if (task.isSuccessful()) {
                                 FirebaseUser newUser = task.getResult().getUser();
                                 if (newUser != null) {
+                                    NotificationRepository.addNotification("Admin added new user: " + email, "user_added");
                                     UserProfile profile = new UserProfile(name, email, phone, "", "", "");
                                     profile.setRole("user");
                                     usersRef.child(newUser.getUid()).setValue(profile).addOnCompleteListener(dbTask -> {

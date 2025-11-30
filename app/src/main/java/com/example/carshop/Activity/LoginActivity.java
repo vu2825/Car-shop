@@ -15,6 +15,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.example.carshop.Data.NotificationRepository;
 import com.example.carshop.Data.UserDataRepository;
 import com.example.carshop.R;
 import com.google.android.gms.tasks.OnCompleteListener;
@@ -104,6 +105,7 @@ public class LoginActivity extends AppCompatActivity {
                             if (task.isSuccessful()) {
                                 FirebaseUser firebaseUser = mAuth.getCurrentUser();
                                 if (firebaseUser != null) {
+                                    NotificationRepository.addNotification("User " + firebaseUser.getEmail() + " logged in", "login");
                                     FirebaseDatabase.getInstance()
                                             .getReference("users")
                                             .child(firebaseUser.getUid())

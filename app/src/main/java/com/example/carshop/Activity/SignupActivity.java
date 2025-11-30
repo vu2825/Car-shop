@@ -15,6 +15,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.example.carshop.Data.NotificationRepository;
 import com.example.carshop.Domain.UserProfile;
 import com.example.carshop.R;
 import com.google.android.gms.tasks.OnCompleteListener;
@@ -107,6 +108,7 @@ public class SignupActivity extends AppCompatActivity {
                         Toast.makeText(SignupActivity.this, "User session error.", Toast.LENGTH_SHORT).show();
                         return;
                     }
+                    NotificationRepository.addNotification("New user signed up: " + email, "signup");
                     UserProfile profile = new UserProfile(fullName, email, phone, "", "", "");
                     profile.setRole("user");
                     FirebaseDatabase.getInstance().getReference("users")

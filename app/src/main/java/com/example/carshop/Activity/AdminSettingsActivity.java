@@ -31,6 +31,11 @@ public class AdminSettingsActivity extends BaseActivity {
             startActivity(intent);
         });
 
+        binding.notificationsBtn.setOnClickListener(v -> {
+            Intent intent = new Intent(this, AdminNotificationsActivity.class);
+            startActivity(intent);
+        });
+
         // This button now redirects to the main store activity
         binding.storeRedirectBtn.setOnClickListener(v -> {
             navigate(MainActivity.class);

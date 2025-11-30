@@ -23,6 +23,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.carshop.Adapter.CartAdapter;
+import com.example.carshop.Data.NotificationRepository;
 import com.example.carshop.Data.OrderRepository;
 import com.example.carshop.Data.UserDataRepository;
 import com.example.carshop.Domain.CarDomain;
@@ -392,6 +393,7 @@ public class CartActivity extends BaseActivity implements CartManager.OnCartChan
         OrderRepository.createOrder(order, new OrderRepository.OrderOperationCallback() {
             @Override
             public void onSuccess() {
+                NotificationRepository.addNotification("New order from " + user.getEmail(), "new_order");
                 Toast.makeText(CartActivity.this, "Order placed successfully!", Toast.LENGTH_SHORT).show();
                 cartManager.clear();
                 cartAdapter.notifyDataSetChanged();

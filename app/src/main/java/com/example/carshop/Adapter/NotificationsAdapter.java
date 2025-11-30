@@ -45,6 +45,8 @@ public class NotificationsAdapter extends RecyclerView.Adapter<NotificationsAdap
             color = ContextCompat.getColor(holder.itemView.getContext(), R.color.green);
         } else if ("user_added".equals(notification.getType())) {
             color = ContextCompat.getColor(holder.itemView.getContext(), R.color.blue);
+        } else if ("new_order".equals(notification.getType())) {
+            color = ContextCompat.getColor(holder.itemView.getContext(), R.color.yellow);
         }
         holder.messageTxt.setTextColor(color);
     }

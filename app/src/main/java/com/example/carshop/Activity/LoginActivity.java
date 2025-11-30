@@ -22,10 +22,12 @@ import com.google.android.gms.tasks.Task;
 import com.google.firebase.auth.AuthResult;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.ValueEventListener;
 
 public class LoginActivity extends AppCompatActivity {
-    private static final String ADMIN_EMAIL = "admin@gmail.com";
     private EditText userEdt, passEdt;
     private Button loginBtn;
     private TextView signupBtn;
@@ -44,8 +46,32 @@ public class LoginActivity extends AppCompatActivity {
         boolean remember = prefs.getBoolean("remember_me", false);
         FirebaseUser existing = mAuth.getCurrentUser();
         if (remember && existing != null) {
-            startActivity(new Intent(LoginActivity.this, MainActivity.class));
-            finish();
+            FirebaseDatabase db = FirebaseDatabase.getInstance();
+            db.getReference("users").child(existing.getUid()).child("role")
+                    .addListenerForSingleValueEvent(new ValueEventListener() {
+                        @Override
+                        public void onDataChange(@NonNull DataSnapshot snapshot) {
+                            String role = null;
+                            if(snapshot.exists()) {
+                                role = snapshot.getValue(String.class);
+                            }
+
+                            if ("admin".equalsIgnoreCase(role) || "super_admin".equalsIgnoreCase(role)) {
+                                Intent intent = new Intent(LoginActivity.this, AdminActivity.class);
+                                startActivity(intent);
+                                finish();
+                            } else {
+                                startActivity(new Intent(LoginActivity.this, MainActivity.class));
+                                finish();
+                            }
+                        }
+
+                        @Override
+                        public void onCancelled(@NonNull DatabaseError error) {
+                             startActivity(new Intent(LoginActivity.this, MainActivity.class));
+                             finish();
+                        }
+                    });
             return;
         }
 
@@ -84,19 +110,36 @@ public class LoginActivity extends AppCompatActivity {
                                             .child("lastLoginAt")
                                             .setValue(System.currentTimeMillis());
                                 }
-                                if (firebaseUser != null && firebaseUser.getEmail() != null
-                                        && firebaseUser.getEmail().equalsIgnoreCase(ADMIN_EMAIL)) {
-                                    Intent intent = new Intent(LoginActivity.this, AdminActivity.class);
-                                    startActivity(intent);
-                                    finish();
-                                } else {
-                                    // Start data synchronization after successful login
-                                    UserDataRepository.startSync();
-                                    SharedPreferences prefs = getSharedPreferences("app_prefs", MODE_PRIVATE);
-                                    prefs.edit().putBoolean("remember_me", rememberMeChk != null && rememberMeChk.isChecked()).apply();
+                                if (firebaseUser != null) {
+                                    FirebaseDatabase db = FirebaseDatabase.getInstance();
+                                    db.getReference("users").child(firebaseUser.getUid()).child("role")
+                                            .addListenerForSingleValueEvent(new ValueEventListener() {
+                                                @Override
+                                                public void onDataChange(@NonNull DataSnapshot snapshot) {
+                                                    String role = null;
+                                                    if(snapshot.exists()){
+                                                        role = snapshot.getValue(String.class);
+                                                    }
 
-                                    startActivity(new Intent(LoginActivity.this, MainActivity.class));
-                                    finish();
+                                                    SharedPreferences prefs = getSharedPreferences("app_prefs", MODE_PRIVATE);
+                                                    prefs.edit().putBoolean("remember_me", rememberMeChk != null && rememberMeChk.isChecked()).apply();
+
+                                                    if ("admin".equalsIgnoreCase(role) || "super_admin".equalsIgnoreCase(role)) {
+                                                        Intent intent = new Intent(LoginActivity.this, AdminActivity.class);
+                                                        startActivity(intent);
+                                                        finish();
+                                                    } else {
+                                                        UserDataRepository.startSync();
+                                                        startActivity(new Intent(LoginActivity.this, MainActivity.class));
+                                                        finish();
+                                                    }
+                                                }
+
+                                                @Override
+                                                public void onCancelled(@NonNull DatabaseError error) {
+                                                    Toast.makeText(LoginActivity.this, "Authentication failed.", Toast.LENGTH_SHORT).show();
+                                                }
+                                            });
                                 }
                             } else {
                                 Toast.makeText(LoginActivity.this, "Authentication failed.", Toast.LENGTH_SHORT).show();

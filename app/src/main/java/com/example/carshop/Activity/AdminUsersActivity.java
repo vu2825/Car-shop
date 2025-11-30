@@ -32,6 +32,8 @@ public class AdminUsersActivity extends BaseActivity {
     private ValueEventListener usersListener;
     private AdminUsersAdapter adapter;
     private final ArrayList<AdminUsersAdapter.UserEntry> allUsers = new ArrayList<>();
+    private String currentUserRole;
+    private FirebaseAuth mAuth;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -39,8 +41,8 @@ public class AdminUsersActivity extends BaseActivity {
         binding = ActivityAdminUsersBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
-        FirebaseAuth auth = FirebaseAuth.getInstance();
-        FirebaseUser currentUser = auth.getCurrentUser();
+        mAuth = FirebaseAuth.getInstance();
+        FirebaseUser currentUser = mAuth.getCurrentUser();
         if (currentUser == null) {
             redirectToLogin();
             return;
@@ -52,6 +54,9 @@ public class AdminUsersActivity extends BaseActivity {
         setupBottomNavigation();
         setupRecycler();
         setupSearch();
+        setupAddUser();
+        setupAddAdmin();
+        loadCurrentUserRole();
         listenForUsers();
     }
 
@@ -121,6 +126,173 @@ public class AdminUsersActivity extends BaseActivity {
         binding.settingsBtn.setOnClickListener(v -> {
             startActivity(new Intent(this, AdminSettingsActivity.class));
         });
+    }
+
+    private void setupAddUser() {
+        binding.addUserBtn.setOnClickListener(v -> showAddUserDialog());
+    }
+
+    private void setupAddAdmin() {
+        binding.addAdminBtn.setOnClickListener(v -> showAddAdminDialog());
+    }
+
+    private void loadCurrentUserRole() {
+        FirebaseUser u = FirebaseAuth.getInstance().getCurrentUser();
+        if (u == null) return;
+        FirebaseDatabase.getInstance().getReference("users").child(u.getUid()).child("role")
+                .addListenerForSingleValueEvent(new ValueEventListener() {
+                    @Override
+                    public void onDataChange(@NonNull DataSnapshot snapshot) {
+                        Object v = snapshot.getValue();
+                        currentUserRole = v == null ? null : String.valueOf(v);
+                    }
+
+                    @Override
+                    public void onCancelled(@NonNull DatabaseError error) {
+                    }
+                });
+    }
+
+    private void showAddUserDialog() {
+        if (currentUserRole != null && !("admin".equalsIgnoreCase(currentUserRole) || "super_admin".equalsIgnoreCase(currentUserRole))) {
+            Toast.makeText(this, "Chỉ admin có thể thêm user", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        android.widget.LinearLayout dialogView = new android.widget.LinearLayout(this);
+        dialogView.setOrientation(android.widget.LinearLayout.VERTICAL);
+        int padding = (int) (16 * getResources().getDisplayMetrics().density);
+        dialogView.setPadding(padding, padding, padding, padding);
+
+        android.widget.EditText nameEdt = new android.widget.EditText(this);
+        nameEdt.setHint("Họ và tên");
+        nameEdt.setTextColor(android.graphics.Color.WHITE);
+        dialogView.addView(nameEdt);
+
+        android.widget.EditText emailEdt = new android.widget.EditText(this);
+        emailEdt.setHint("Email");
+        emailEdt.setInputType(android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
+        emailEdt.setTextColor(android.graphics.Color.WHITE);
+        dialogView.addView(emailEdt);
+
+        android.widget.EditText passwordEdt = new android.widget.EditText(this);
+        passwordEdt.setHint("Mật khẩu");
+        passwordEdt.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        passwordEdt.setTextColor(android.graphics.Color.WHITE);
+        dialogView.addView(passwordEdt);
+
+        android.widget.EditText phoneEdt = new android.widget.EditText(this);
+        phoneEdt.setHint("Số điện thoại (tuỳ chọn)");
+        phoneEdt.setInputType(android.text.InputType.TYPE_CLASS_PHONE);
+        phoneEdt.setTextColor(android.graphics.Color.WHITE);
+        dialogView.addView(phoneEdt);
+
+        android.app.AlertDialog dialog = new android.app.AlertDialog.Builder(this)
+                .setView(dialogView)
+                .setPositiveButton("Thêm", null)
+                .setNegativeButton("Hủy", (d, w) -> d.dismiss())
+                .create();
+        dialog.setOnShowListener(dlg -> {
+            android.widget.Button btn = dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE);
+            btn.setOnClickListener(v -> {
+                String name = nameEdt.getText().toString().trim();
+                String email = emailEdt.getText().toString().trim();
+                String password = passwordEdt.getText().toString().trim();
+                String phone = phoneEdt.getText().toString().trim();
+
+                if (name.isEmpty() || email.isEmpty() || password.isEmpty()) {
+                    Toast.makeText(AdminUsersActivity.this, "Vui lòng nhập tên, email và mật khẩu", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                if (password.length() < 6) {
+                    Toast.makeText(AdminUsersActivity.this, "Mật khẩu phải có ít nhất 6 ký tự", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+
+                mAuth.createUserWithEmailAndPassword(email, password)
+                        .addOnCompleteListener(task -> {
+                            if (task.isSuccessful()) {
+                                FirebaseUser newUser = task.getResult().getUser();
+                                if (newUser != null) {
+                                    UserProfile profile = new UserProfile(name, email, phone, "", "", "");
+                                    profile.setRole("user");
+                                    usersRef.child(newUser.getUid()).setValue(profile).addOnCompleteListener(dbTask -> {
+                                        if (dbTask.isSuccessful()) {
+                                            Toast.makeText(AdminUsersActivity.this, "Đã thêm user", Toast.LENGTH_SHORT).show();
+                                            dialog.dismiss();
+                                        } else {
+                                            Toast.makeText(AdminUsersActivity.this, "Thêm user vào database thất bại", Toast.LENGTH_SHORT).show();
+                                        }
+                                    });
+                                }
+                            } else {
+                                Toast.makeText(AdminUsersActivity.this, "Tạo tài khoản thất bại: " + task.getException().getMessage(), Toast.LENGTH_LONG).show();
+                            }
+                        });
+            });
+        });
+        dialog.show();
+    }
+
+    private void showAddAdminDialog() {
+        if (!"super_admin".equalsIgnoreCase(currentUserRole)) {
+            Toast.makeText(this, "Chỉ super admin có thể thêm admin", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        android.widget.LinearLayout dialogView = new android.widget.LinearLayout(this);
+        dialogView.setOrientation(android.widget.LinearLayout.VERTICAL);
+        int padding = (int) (16 * getResources().getDisplayMetrics().density);
+        dialogView.setPadding(padding, padding, padding, padding);
+
+        android.widget.EditText emailEdt = new android.widget.EditText(this);
+        emailEdt.setHint("Email người được cấp admin");
+        emailEdt.setInputType(android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
+        emailEdt.setTextColor(android.graphics.Color.WHITE);
+        dialogView.addView(emailEdt);
+
+        android.app.AlertDialog dialog = new android.app.AlertDialog.Builder(this)
+                .setView(dialogView)
+                .setPositiveButton("Cấp quyền", null)
+                .setNegativeButton("Hủy", (d, w) -> d.dismiss())
+                .create();
+        dialog.setOnShowListener(dlg -> {
+            android.widget.Button btn = dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE);
+            btn.setOnClickListener(v -> {
+                String email = emailEdt.getText().toString().trim();
+                if (email.isEmpty()) {
+                    Toast.makeText(AdminUsersActivity.this, "Vui lòng nhập email", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                usersRef.orderByChild("email").equalTo(email).addListenerForSingleValueEvent(new ValueEventListener() {
+                    @Override
+                    public void onDataChange(@NonNull DataSnapshot snapshot) {
+                        if (snapshot.exists()) {
+                            for (DataSnapshot child : snapshot.getChildren()) {
+                                String foundKey = child.getKey();
+                                usersRef.child(foundKey).child("role").setValue("admin").addOnCompleteListener(t -> {
+                                    if (t.isSuccessful()) {
+                                        Toast.makeText(AdminUsersActivity.this, "Đã cấp quyền admin", Toast.LENGTH_SHORT).show();
+                                        dialog.dismiss();
+                                    } else {
+                                        Toast.makeText(AdminUsersActivity.this, "Thao tác thất bại", Toast.LENGTH_SHORT).show();
+                                    }
+                                });
+                                return;
+                            }
+                        } else {
+                            Toast.makeText(AdminUsersActivity.this, "User không tồn tại. Hãy tạo user trước", Toast.LENGTH_LONG).show();
+                        }
+                    }
+
+                    @Override
+                    public void onCancelled(@NonNull DatabaseError error) {
+                        Toast.makeText(AdminUsersActivity.this, "Lỗi truy cập dữ liệu", Toast.LENGTH_SHORT).show();
+                    }
+                });
+            });
+        });
+        dialog.show();
     }
 
     private void listenForUsers() {

@@ -9,6 +9,7 @@ public class UserProfile {
     private String location;
     private String profilePictureUrl;
     private long lastLoginAt;
+    private String role;
 
     public UserProfile() {
         // Needed for Firebase
@@ -95,5 +96,13 @@ public class UserProfile {
 
     public void setLastLoginAt(long lastLoginAt) {
         this.lastLoginAt = lastLoginAt;
+    }
+
+    public String getRole() {
+        return role;
+    }
+
+    public void setRole(String role) {
+        this.role = role;
     }
 }

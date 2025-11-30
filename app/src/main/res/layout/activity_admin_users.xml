@@ -38,9 +38,25 @@
             android:textSize="20sp"
             android:textStyle="bold" />
 
-        <View
+        <ImageView
+            android:id="@+id/addUserBtn"
             android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:src="@drawable/ic_add"
+            android:tint="@android:color/white"
+            tools:ignore="ContentDescription" />
+
+        <View
+            android:layout_width="12dp"
             android:layout_height="24dp" />
+
+        <ImageView
+            android:id="@+id/addAdminBtn"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:src="@drawable/ic_admin_setting"
+            android:tint="@android:color/white"
+            tools:ignore="ContentDescription" />
     </LinearLayout>
 
     <EditText

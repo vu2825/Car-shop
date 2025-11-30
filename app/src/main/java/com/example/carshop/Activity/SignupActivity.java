@@ -108,6 +108,7 @@ public class SignupActivity extends AppCompatActivity {
                         return;
                     }
                     UserProfile profile = new UserProfile(fullName, email, phone, "", "", "");
+                    profile.setRole("user");
                     FirebaseDatabase.getInstance().getReference("users")
                             .child(user.getUid())
                             .setValue(profile)

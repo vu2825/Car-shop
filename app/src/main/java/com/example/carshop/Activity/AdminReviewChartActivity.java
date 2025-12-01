@@ -3,6 +3,8 @@ package com.example.carshop.Activity;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.view.View;
+import android.view.animation.Animation;
+import android.view.animation.AnimationUtils;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -10,6 +12,7 @@ import androidx.annotation.NonNull;
 
 import com.example.carshop.Domain.CartDomain;
 import com.example.carshop.Domain.OrderDomain;
+import com.example.carshop.R;
 import com.example.carshop.databinding.ActivityAdminReviewChartBinding;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
@@ -30,7 +33,12 @@ public class AdminReviewChartActivity extends BaseActivity {
         binding = ActivityAdminReviewChartBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
-        binding.backBtn.setOnClickListener(v -> finish());
+        binding.backBtn.setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            v.startAnimation(flash);
+
+            finish();
+        });
 
         loadReviewsChart();
     }

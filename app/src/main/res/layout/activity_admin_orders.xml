@@ -10,8 +10,8 @@
     <LinearLayout
         android:id="@+id/adminOrdersHeader"
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="32dp"
+        android:layout_height="?attr/actionBarSize"
+        android:layout_marginTop="26dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="20dp"
@@ -20,11 +20,11 @@
         app:layout_constraintTop_toTopOf="parent">
 
         <ImageView
-            android:id="@+id/menuBtn"
+            android:id="@+id/backBtn"
             android:layout_width="24dp"
             android:layout_height="24dp"
-            android:src="@drawable/ic_admin_menu"
-            android:tint="@android:color/white"
+            android:src="@drawable/ic_arrow_back"
+            app:tint="@android:color/white"
             tools:ignore="ContentDescription" />
 
         <TextView

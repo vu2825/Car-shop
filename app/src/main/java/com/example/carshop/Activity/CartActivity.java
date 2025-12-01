@@ -457,7 +457,7 @@ public class CartActivity extends BaseActivity implements CartManager.OnCartChan
     private void setupBottomNavigation() {
         findViewById(R.id.homeBtn).setOnClickListener(v -> {
             Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
-            checkoutBtn.startAnimation(flash);
+            v.startAnimation(flash);
 
             Intent intent = new Intent(CartActivity.this, MainActivity.class);
             intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -467,7 +467,7 @@ public class CartActivity extends BaseActivity implements CartManager.OnCartChan
 
         findViewById(R.id.favoritesBtn).setOnClickListener(v -> {
             Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
-            checkoutBtn.startAnimation(flash);
+            v.startAnimation(flash);
 
             Intent intent = new Intent(CartActivity.this, FavoritesActivity.class);
             startActivity(intent);
@@ -476,18 +476,18 @@ public class CartActivity extends BaseActivity implements CartManager.OnCartChan
         findViewById(R.id.cartBtn).setOnClickListener(v -> {
             // Already on cart page
             Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
-            checkoutBtn.startAnimation(flash);
+            v.startAnimation(flash);
         });
 
         findViewById(R.id.historyBtn).setOnClickListener(v -> {
             Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
-            checkoutBtn.startAnimation(flash);
+            v.startAnimation(flash);
             startActivity(new Intent(CartActivity.this, HistoryActivity.class));
         });
 
         findViewById(R.id.profileBtn).setOnClickListener(v -> {
             Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
-            checkoutBtn.startAnimation(flash);
+            v.startAnimation(flash);
 
             Intent intent = new Intent(CartActivity.this, ProfileActivity.class);
             startActivity(intent);

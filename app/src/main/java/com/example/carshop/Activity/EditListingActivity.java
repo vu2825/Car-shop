@@ -1,11 +1,14 @@
 package com.example.carshop.Activity;
 
 import android.os.Bundle;
+import android.view.animation.Animation;
+import android.view.animation.AnimationUtils;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.carshop.Domain.CarDomain;
+import com.example.carshop.R;
 import com.example.carshop.databinding.ActivityEditListingBinding;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
@@ -56,11 +59,26 @@ public class EditListingActivity extends AppCompatActivity {
     }
 
     private void setupClickListeners() {
-        binding.backBtn.setOnClickListener(v -> finish());
+        binding.backBtn.setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            v.startAnimation(flash);
 
-        binding.saveChangesBtn.setOnClickListener(v -> saveChanges());
+            finish();
+        });
 
-        binding.deleteBtn.setOnClickListener(v -> deleteListing());
+        binding.saveChangesBtn.setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            v.startAnimation(flash);
+
+            saveChanges();
+        });
+
+        binding.deleteBtn.setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            v.startAnimation(flash);
+
+            deleteListing();
+        });
     }
 
     private void saveChanges() {

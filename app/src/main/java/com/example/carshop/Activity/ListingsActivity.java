@@ -4,6 +4,8 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.view.animation.Animation;
+import android.view.animation.AnimationUtils;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -11,6 +13,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.example.carshop.Adapter.CarsAdapter;
 import com.example.carshop.Domain.CarDomain;
+import com.example.carshop.R;
 import com.example.carshop.databinding.ActivityListingsBinding;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
@@ -72,24 +75,50 @@ public class ListingsActivity extends BaseActivity {
     }
 
     private void setupNavigation() {
-        binding.backBtn.setOnClickListener(v -> finish());
+        binding.backBtn.setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            v.startAnimation(flash);
+
+            finish();
+        });
         binding.addListingFab.setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            v.startAnimation(flash);
+
             startActivity(new Intent(ListingsActivity.this, AddListingActivity.class));
         });
 
-        binding.dashboardBtn.setOnClickListener(v -> startActivity(new Intent(this, AdminActivity.class)));
-        binding.listingsBtn.setOnClickListener(v -> { /* Already here */ });
+        binding.dashboardBtn.setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            v.startAnimation(flash);
+
+            startActivity(new Intent(this, AdminActivity.class));
+        });
+        binding.listingsBtn.setOnClickListener(v -> {
+            /* Already here */
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            v.startAnimation(flash);
+        });
         binding.ordersBtn.setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            v.startAnimation(flash);
+
             Intent intent = new Intent(this, AdminOrdersActivity.class);
             intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
             startActivity(intent);
         });
         binding.usersBtn.setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            v.startAnimation(flash);
+
             Intent intent = new Intent(this, AdminUsersActivity.class);
             intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
             startActivity(intent);
         });
         binding.settingsBtn.setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            v.startAnimation(flash);
+
             startActivity(new Intent(this, AdminSettingsActivity.class));
         });
     }

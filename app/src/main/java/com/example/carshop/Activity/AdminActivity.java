@@ -2,6 +2,8 @@ package com.example.carshop.Activity;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.animation.Animation;
+import android.view.animation.AnimationUtils;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -77,21 +79,34 @@ public class AdminActivity extends BaseActivity {
     private void setupBottomNavigation() {
         binding.dashboardBtn.setOnClickListener(v -> {
             // Already on this activity
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            v.startAnimation(flash);
         });
 
         binding.listingsBtn.setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            v.startAnimation(flash);
+
             startActivity(new Intent(this, ListingsActivity.class));
         });
 
-        binding.ordersBtn.setOnClickListener(v -> {
+        binding.ordersBtn.setOnClickListener(v -> {Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            v.startAnimation(flash);
+
             startActivity(new Intent(this, AdminOrdersActivity.class));
         });
 
         binding.usersBtn.setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            v.startAnimation(flash);
+
             startActivity(new Intent(this, AdminUsersActivity.class));
         });
 
         binding.settingsBtn.setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            v.startAnimation(flash);
+
             startActivity(new Intent(this, AdminSettingsActivity.class));
         });
     }

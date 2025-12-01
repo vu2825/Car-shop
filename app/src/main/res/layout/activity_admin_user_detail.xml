@@ -11,6 +11,7 @@
         android:id="@+id/adminUserDetailHeader"
         android:layout_width="0dp"
         android:layout_height="?attr/actionBarSize"
+        android:layout_marginTop="26dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="16dp"
@@ -66,7 +67,7 @@
                 android:layout_height="100dp"
                 android:layout_gravity="center_horizontal"
                 android:layout_marginTop="16dp"
-                android:src="@drawable/user" />
+                app:srcCompat="@drawable/user" />
 
             <TextView
                 android:id="@+id/detailName"
@@ -178,7 +179,7 @@
                         android:layout_height="48dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_cta_button"
-                        android:text="Cấp quyền admin"
+                        android:text="Admin rights"
                         android:textStyle="bold" />
 
                     <View
@@ -190,8 +191,8 @@
                         android:layout_width="0dp"
                         android:layout_height="48dp"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_delete_button"
-                        android:text="Thu hồi quyền"
+                        android:background="@drawable/white_bg"
+                        android:text="Revoke rights"
                         android:textStyle="bold" />
                 </LinearLayout>
             </LinearLayout>

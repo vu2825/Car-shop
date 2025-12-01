@@ -35,7 +35,6 @@
             android:textColor="@android:color/white"
             android:textSize="16sp"
             android:textStyle="bold"
-            app:layout_constraintEnd_toStartOf="@+id/recentListingArrow"
             app:layout_constraintStart_toEndOf="@id/recentListingImage"
             app:layout_constraintTop_toTopOf="@id/recentListingImage" />
 
@@ -61,15 +60,6 @@
             android:textSize="12sp"
             app:layout_constraintStart_toEndOf="@id/recentListingPrice"
             app:layout_constraintTop_toBottomOf="@id/recentListingTitle" />
-
-        <ImageView
-            android:id="@+id/recentListingArrow"
-            android:layout_width="20dp"
-            android:layout_height="20dp"
-            android:src="@drawable/ic_chevron_right"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </com.google.android.material.card.MaterialCardView>

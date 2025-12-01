@@ -39,7 +39,12 @@ public class AdminUserDetailActivity extends BaseActivity {
     }
 
     private void setupToolbar() {
-        binding.backBtn.setOnClickListener(v -> finish());
+        binding.backBtn.setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            v.startAnimation(flash);
+
+            finish();
+        });
     }
 
     private void loadUserDetail() {
@@ -60,7 +65,7 @@ public class AdminUserDetailActivity extends BaseActivity {
                     if (pic != null && !pic.isEmpty()) {
                         Glide.with(binding.detailAvatar.getContext()).load(pic).into(binding.detailAvatar);
                     } else {
-                        binding.detailAvatar.setImageResource(R.drawable.btn_4);
+                        binding.detailAvatar.setImageResource(R.drawable.user);
                     }
                     updateAdminActionsVisibility();
                 }
@@ -92,6 +97,9 @@ public class AdminUserDetailActivity extends BaseActivity {
 
     private void setupAdminActions() {
         binding.grantAdminBtn.setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            v.startAnimation(flash);
+
             if (!isSuperAdmin()) return;
             if ("super_admin".equalsIgnoreCase(getSafe(targetRole))) {
                 return;
@@ -100,14 +108,17 @@ public class AdminUserDetailActivity extends BaseActivity {
                 if (t.isSuccessful()) {
                     targetRole = "admin";
                     binding.detailRole.setText("admin");
-                    android.widget.Toast.makeText(this, "Đã cấp quyền admin", android.widget.Toast.LENGTH_SHORT).show();
+                    android.widget.Toast.makeText(this, "Granted administrator rights", android.widget.Toast.LENGTH_SHORT).show();
                 } else {
-                    android.widget.Toast.makeText(this, "Thao tác thất bại", android.widget.Toast.LENGTH_SHORT).show();
+                    android.widget.Toast.makeText(this, "Operation failed", android.widget.Toast.LENGTH_SHORT).show();
                 }
             });
         });
 
         binding.revokeAdminBtn.setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            v.startAnimation(flash);
+
             if (!isSuperAdmin()) return;
             if ("super_admin".equalsIgnoreCase(getSafe(targetRole))) {
                 return;
@@ -116,9 +127,9 @@ public class AdminUserDetailActivity extends BaseActivity {
                 if (t.isSuccessful()) {
                     targetRole = "user";
                     binding.detailRole.setText("user");
-                    android.widget.Toast.makeText(this, "Đã thu hồi quyền admin", android.widget.Toast.LENGTH_SHORT).show();
+                    android.widget.Toast.makeText(this, "Granted administrator rights", android.widget.Toast.LENGTH_SHORT).show();
                 } else {
-                    android.widget.Toast.makeText(this, "Thao tác thất bại", android.widget.Toast.LENGTH_SHORT).show();
+                    android.widget.Toast.makeText(this, "Operation failed", android.widget.Toast.LENGTH_SHORT).show();
                 }
             });
         });

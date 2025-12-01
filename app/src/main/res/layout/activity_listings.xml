@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#1A1A1A"
+    android:background="#080B15"
     tools:context=".Activity.ListingsActivity">
 
     <!-- Header -->
@@ -14,6 +14,7 @@
         android:layout_height="?attr/actionBarSize"
         android:gravity="center_vertical"
         android:orientation="horizontal"
+        android:layout_marginTop="26dp"
         android:paddingStart="16dp"
         android:paddingEnd="16dp"
         app:layout_constraintEnd_toEndOf="parent"
@@ -100,7 +101,7 @@
         android:layout_width="0dp"
         android:layout_height="60dp"
         android:layout_marginBottom="20dp"
-        android:background="#1A1A1A"
+        android:background="@drawable/black_bg"
         android:gravity="center"
         android:paddingHorizontal="12dp"
         app:layout_constraintBottom_toBottomOf="parent"

@@ -8,6 +8,8 @@ import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.animation.Animation;
+import android.view.animation.AnimationUtils;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -60,7 +62,12 @@ public class AdminOrdersActivity extends BaseActivity implements AdminOrdersAdap
     }
 
     private void setupToolbar() {
-        binding.menuBtn.setOnClickListener(v -> finish());
+        binding.backBtn.setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            v.startAnimation(flash);
+
+            finish();
+        });
         binding.adminOrdersTitle.setText("Orders");
     }
 
@@ -98,13 +105,33 @@ public class AdminOrdersActivity extends BaseActivity implements AdminOrdersAdap
     }
 
     private void setupBottomNavigation() {
-        binding.dashboardBtn.setOnClickListener(v -> navigate(AdminActivity.class));
-        binding.listingsBtn.setOnClickListener(v -> navigate(ListingsActivity.class));
+        binding.dashboardBtn.setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            v.startAnimation(flash);
+
+            navigate(AdminActivity.class);
+        });
+        binding.listingsBtn.setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            v.startAnimation(flash);
+
+            navigate(ListingsActivity.class);
+        });
         binding.ordersBtn.setOnClickListener(v -> {
             // Already here
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            v.startAnimation(flash);
         });
-        binding.usersBtn.setOnClickListener(v -> navigate(AdminUsersActivity.class));
+        binding.usersBtn.setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            v.startAnimation(flash);
+
+            navigate(AdminUsersActivity.class);
+        });
         binding.settingsBtn.setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            v.startAnimation(flash);
+
             startActivity(new Intent(this, AdminSettingsActivity.class));
         });
     }

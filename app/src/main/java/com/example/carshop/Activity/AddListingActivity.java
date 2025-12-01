@@ -1,9 +1,12 @@
 package com.example.carshop.Activity;
 
 import android.os.Bundle;
+import android.view.animation.Animation;
+import android.view.animation.AnimationUtils;
 import android.widget.Toast;
 
 import com.example.carshop.Domain.CarDomain;
+import com.example.carshop.R;
 import com.example.carshop.databinding.ActivityAddListingBinding;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
@@ -24,8 +27,18 @@ public class AddListingActivity extends BaseActivity {
     }
 
     private void setupClickListeners() {
-        binding.backBtn.setOnClickListener(v -> finish());
-        binding.addListingBtn.setOnClickListener(v -> addListing());
+        binding.backBtn.setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            v.startAnimation(flash);
+
+            finish();
+        });
+        binding.addListingBtn.setOnClickListener(v -> {
+            Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
+            v.startAnimation(flash);
+
+            addListing();
+        });
     }
 
     private void addListing() {

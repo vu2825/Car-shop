@@ -67,7 +67,7 @@
             android:textStyle="bold"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="@id/itemsSummaryTxt"
-            tools:text="85,500.00 VND" />
+            tools:text="VND0" />
 
         <View
             android:id="@+id/divider"

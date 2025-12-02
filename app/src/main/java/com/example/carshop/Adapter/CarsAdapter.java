@@ -15,7 +15,9 @@ import com.example.carshop.Activity.DetailActivity;
 import com.example.carshop.Domain.CarDomain;
 import com.example.carshop.databinding.ViewholderCarsBinding;
 
+import java.text.NumberFormat;
 import java.util.ArrayList;
+import java.util.Locale;
 
 public class CarsAdapter extends RecyclerView.Adapter<CarsAdapter.ViewHolder> {
     private final ArrayList<CarDomain> items;
@@ -51,7 +53,8 @@ public class CarsAdapter extends RecyclerView.Adapter<CarsAdapter.ViewHolder> {
     @Override
     public void onBindViewHolder(@NonNull CarsAdapter.ViewHolder holder, int position) {
         holder.binding.titleTxt.setText(items.get(position).getTitle());
-        holder.binding.priceTxt.setText("$" + items.get(position).getPrice());
+        NumberFormat fmt = NumberFormat.getNumberInstance(new Locale("vi","VN"));
+        holder.binding.priceTxt.setText("VND " + fmt.format(items.get(position).getPrice()));
         Glide.with(context)
                 .load(items.get(position).getPicUrl())
                 .apply(new RequestOptions().transform(new CenterCrop()))

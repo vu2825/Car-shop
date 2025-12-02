@@ -81,7 +81,7 @@ public class DetailActivity extends BaseActivity {
         binding.totalCapacityTxt.setText(object.getTotalCapacity());
         binding.highestSpeedTxt.setText(object.getHighestSpeed());
         binding.engineOutputTxt.setText(object.getEngineOutput());
-        binding.priceTxt.setText("$" + NumberFormat.getNumberInstance(Locale.US).format(object.getPrice()));
+        binding.priceTxt.setText("VND " + NumberFormat.getNumberInstance(new Locale("vi","VN")).format(object.getPrice()));
         binding.stockTxt.setText(String.valueOf(object.getStockQuantity()));
         binding.purchasesTxt.setText(String.valueOf(object.getTotalSold()));
         // Initial rating shows the stored value; it will be updated once reviews are loaded
@@ -349,7 +349,7 @@ public class DetailActivity extends BaseActivity {
                 android.widget.TextView t1 = view.findViewById(android.R.id.text1);
                 android.widget.TextView t2 = view.findViewById(android.R.id.text2);
                 t1.setText(car.getTitle());
-                t2.setText("$" + NumberFormat.getNumberInstance(Locale.US).format(car.getPrice()));
+                t2.setText("VND " + NumberFormat.getNumberInstance(new Locale("vi","VN")).format(car.getPrice()));
                 return view;
             }
         };

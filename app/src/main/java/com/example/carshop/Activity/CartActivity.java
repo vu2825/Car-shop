@@ -417,10 +417,10 @@ public class CartActivity extends BaseActivity implements CartManager.OnCartChan
         double delivery = DELIVERY_FEE;
         double total = subtotal + delivery;
 
-        NumberFormat formatter = NumberFormat.getNumberInstance(Locale.US);
-        totalFeeTxt.setText("$" + formatter.format(subtotal));
-        deliveryTxt.setText("$" + formatter.format(delivery));
-        totalTxt.setText("$" + formatter.format(total));
+        NumberFormat formatter = NumberFormat.getNumberInstance(new Locale("vi","VN"));
+        totalFeeTxt.setText("VND " + formatter.format(subtotal));
+        deliveryTxt.setText("VND " + formatter.format(delivery));
+        totalTxt.setText("VND " + formatter.format(total));
 
         // Show/hide empty cart message
         if (cartDomains.isEmpty()) {

@@ -46,7 +46,8 @@ public class CartAdapter extends RecyclerView.Adapter<CartAdapter.ViewHolder> {
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         CartDomain item = items.get(position);
         holder.binding.titleTxt.setText(item.getCar().getTitle());
-        holder.binding.priceTxt.setText("$" + NumberFormat.getNumberInstance(Locale.US).format(item.getCar().getPrice()));
+        NumberFormat fmt = NumberFormat.getNumberInstance(new Locale("vi","VN"));
+        holder.binding.priceTxt.setText("VND " + fmt.format(item.getCar().getPrice()));
         holder.binding.quantityTxt.setText(String.valueOf(item.getQuantity()));
 
         Glide.with(context)

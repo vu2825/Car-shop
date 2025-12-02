@@ -58,9 +58,8 @@ public class ListingsActivity extends BaseActivity {
             public void onDataChange(@NonNull DataSnapshot snapshot) {
                 allListings.clear();
                 for (DataSnapshot carSnapshot : snapshot.getChildren()) {
-                    CarDomain car = carSnapshot.getValue(CarDomain.class);
+                    CarDomain car = parseCar(carSnapshot);
                     if (car != null) {
-                        car.setId(carSnapshot.getKey()); // Set the Firebase key as the car ID
                         allListings.add(car);
                     }
                 }
@@ -72,6 +71,67 @@ public class ListingsActivity extends BaseActivity {
                 Toast.makeText(ListingsActivity.this, "Failed to load listings.", Toast.LENGTH_SHORT).show();
             }
         });
+    }
+
+    private CarDomain parseCar(DataSnapshot snap) {
+        if (snap == null) return null;
+        CarDomain car = new CarDomain();
+        car.setId(snap.getKey());
+        car.setTitle(getString(snap, "title"));
+        car.setDescription(getString(snap, "description"));
+        car.setPicUrl(getString(snap, "picUrl"));
+        car.setTotalCapacity(getString(snap, "TotalCapacity"));
+        car.setEngineOutput(getString(snap, "EngineOutput"));
+        car.setHighestSpeed(getString(snap, "HighestSpeed"));
+        car.setPrice(getDouble(snap, "price"));
+        car.setRating(getDouble(snap, "rating"));
+        car.setStockQuantity((int) getDouble(snap, "stockQuantity"));
+        car.setTotalSold((int) getDouble(snap, "totalSold"));
+        car.setCreatedAt(getLong(snap, "createdAt"));
+        car.setYear((int) getDouble(snap, "year"));
+        car.setMileage((int) getDouble(snap, "mileage"));
+        return car;
+    }
+
+    private String getString(DataSnapshot snap, String key) {
+        Object v = snap.child(key).getValue();
+        return v == null ? null : v.toString();
+    }
+
+    private double getDouble(DataSnapshot snap, String key) {
+        Object v = snap.child(key).getValue();
+        if (v instanceof Number) {
+            return ((Number) v).doubleValue();
+        }
+        if (v instanceof String) {
+            String s = ((String) v).trim();
+            s = s.replace(",", "");
+            s = s.replaceAll("[^0-9.-]", "");
+            int firstDot = s.indexOf('.');
+            int lastDot = s.lastIndexOf('.');
+            if (firstDot != lastDot) {
+                s = s.replace(".", "");
+            }
+            try {
+                return Double.parseDouble(s);
+            } catch (Exception ignored) {
+            }
+        }
+        return 0;
+    }
+
+    private long getLong(DataSnapshot snap, String key) {
+        Object v = snap.child(key).getValue();
+        if (v instanceof Number) {
+            return ((Number) v).longValue();
+        }
+        if (v instanceof String) {
+            try {
+                return Long.parseLong(((String) v).trim());
+            } catch (Exception ignored) {
+            }
+        }
+        return 0;
     }
 
     private void setupNavigation() {

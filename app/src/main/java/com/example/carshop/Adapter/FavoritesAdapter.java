@@ -16,7 +16,9 @@ import com.example.carshop.Domain.CarDomain;
 import com.example.carshop.Manager.FavoritesManager;
 import com.example.carshop.databinding.ViewholderCarsBinding;
 
+import java.text.NumberFormat;
 import java.util.ArrayList;
+import java.util.Locale;
 
 public class FavoritesAdapter extends RecyclerView.Adapter<FavoritesAdapter.ViewHolder> {
     ArrayList<CarDomain> items;
@@ -47,7 +49,8 @@ public class FavoritesAdapter extends RecyclerView.Adapter<FavoritesAdapter.View
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         CarDomain car = items.get(position);
         holder.binding.titleTxt.setText(car.getTitle());
-        holder.binding.priceTxt.setText("$" + car.getPrice());
+        NumberFormat fmt = NumberFormat.getNumberInstance(new Locale("vi","VN"));
+        holder.binding.priceTxt.setText("VND " + fmt.format(car.getPrice()));
         Glide.with(context)
                 .load(car.getPicUrl())
                 .apply(new RequestOptions().transform(new CenterCrop()))

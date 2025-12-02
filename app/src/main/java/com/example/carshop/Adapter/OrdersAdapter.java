@@ -32,7 +32,7 @@ public class OrdersAdapter extends RecyclerView.Adapter<OrdersAdapter.OrderViewH
 
     private final ArrayList<OrderDomain> items = new ArrayList<>();
     private final OnOrderActionListener listener;
-    private final NumberFormat currencyFormatter = NumberFormat.getCurrencyInstance(Locale.US);
+    private final NumberFormat numberFormatter = NumberFormat.getNumberInstance(new Locale("vi","VN"));
     private final SimpleDateFormat dateFormat = new SimpleDateFormat("MMM dd, yyyy", Locale.US);
 
     public OrdersAdapter(OnOrderActionListener listener) {
@@ -82,7 +82,7 @@ public class OrdersAdapter extends RecyclerView.Adapter<OrdersAdapter.OrderViewH
                     dateFormat.format(new Date(order.getCreatedAt()))
             ));
             binding.itemsSummaryTxt.setText(buildItemSummary(order.getItems()));
-            binding.orderTotalTxt.setText(currencyFormatter.format(order.getTotal()));
+            binding.orderTotalTxt.setText("VND " + numberFormatter.format(order.getTotal()));
 
             boolean isDelivered = OrderStatus.isDelivered(order.getStatus());
             boolean isCancellable = OrderStatus.isPlaced(order.getStatus()) || OrderStatus.isProcessing(order.getStatus());

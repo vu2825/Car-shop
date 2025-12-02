@@ -38,7 +38,7 @@ public class CompareActivity extends BaseActivity {
 
     private void bindCarLeft(CarDomain car) {
         binding.leftTitle.setText(car.getTitle());
-        binding.leftPrice.setText("$" + NumberFormat.getNumberInstance(Locale.US).format(car.getPrice()));
+        binding.leftPrice.setText("VND " + NumberFormat.getNumberInstance(new Locale("vi","VN")).format(car.getPrice()));
         binding.leftCapacity.setText(car.getTotalCapacity());
         binding.leftSpeed.setText(car.getHighestSpeed());
         binding.leftEngine.setText(car.getEngineOutput());
@@ -48,7 +48,7 @@ public class CompareActivity extends BaseActivity {
 
     private void bindCarRight(CarDomain car) {
         binding.rightTitle.setText(car.getTitle());
-        binding.rightPrice.setText("$" + NumberFormat.getNumberInstance(Locale.US).format(car.getPrice()));
+        binding.rightPrice.setText("VND " + NumberFormat.getNumberInstance(new Locale("vi","VN")).format(car.getPrice()));
         binding.rightCapacity.setText(car.getTotalCapacity());
         binding.rightSpeed.setText(car.getHighestSpeed());
         binding.rightEngine.setText(car.getEngineOutput());

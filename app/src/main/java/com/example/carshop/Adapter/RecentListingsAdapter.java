@@ -19,7 +19,7 @@ import java.util.Locale;
 public class RecentListingsAdapter extends RecyclerView.Adapter<RecentListingsAdapter.RecentListingViewHolder> {
 
     private final ArrayList<CarDomain> items = new ArrayList<>();
-    private final NumberFormat currencyFormat = NumberFormat.getCurrencyInstance(Locale.US);
+    private final NumberFormat numberFormat = NumberFormat.getNumberInstance(new java.util.Locale("vi","VN"));
 
     public void setItems(List<CarDomain> newItems) {
         items.clear();
@@ -38,7 +38,7 @@ public class RecentListingsAdapter extends RecyclerView.Adapter<RecentListingsAd
 
     @Override
     public void onBindViewHolder(@NonNull RecentListingViewHolder holder, int position) {
-        holder.bind(items.get(position), currencyFormat);
+        holder.bind(items.get(position), numberFormat);
     }
 
     @Override
@@ -54,9 +54,9 @@ public class RecentListingsAdapter extends RecyclerView.Adapter<RecentListingsAd
             this.binding = binding;
         }
 
-        void bind(CarDomain car, NumberFormat currencyFormat) {
+        void bind(CarDomain car, NumberFormat numberFormat) {
             binding.recentListingTitle.setText(car.getTitle() == null ? "Untitled listing" : car.getTitle());
-            binding.recentListingPrice.setText(currencyFormat.format(car.getPrice()));
+            binding.recentListingPrice.setText("VND " + numberFormat.format(car.getPrice()));
             binding.recentListingStock.setText("Stock: " + car.getStockQuantity());
 
             Glide.with(binding.getRoot().getContext())

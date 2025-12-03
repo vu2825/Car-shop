@@ -31,7 +31,7 @@ public class AdminOrdersAdapter extends RecyclerView.Adapter<AdminOrdersAdapter.
 
     private final ArrayList<OrderDomain> items = new ArrayList<>();
     private final OnAdminOrderActionListener listener;
-    private final NumberFormat currencyFormatter = NumberFormat.getCurrencyInstance(Locale.US);
+    private final NumberFormat numberFormatter = NumberFormat.getNumberInstance(new Locale("vi","VN"));
     private final SimpleDateFormat dateFormat = new SimpleDateFormat("MMM dd, yyyy HH:mm", Locale.US);
 
     public AdminOrdersAdapter(OnAdminOrderActionListener listener) {
@@ -81,7 +81,7 @@ public class AdminOrdersAdapter extends RecyclerView.Adapter<AdminOrdersAdapter.
             binding.adminUserEmailTxt.setText("Customer: " + displayName);
             binding.adminOrderDateTxt.setText(dateFormat.format(new Date(order.getCreatedAt())));
             binding.adminItemsTxt.setText(buildItemSummary(order.getItems()));
-            binding.adminTotalTxt.setText(currencyFormatter.format(order.getTotal()));
+            binding.adminTotalTxt.setText("VND " + numberFormatter.format(order.getTotal()));
 
             binding.changeStatusBtn.setOnClickListener(v -> showStatusMenu(v, order));
             binding.getRoot().setOnClickListener(v -> {

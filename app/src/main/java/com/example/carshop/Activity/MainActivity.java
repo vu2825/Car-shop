@@ -10,6 +10,7 @@ import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.animation.Animation;
 import android.view.animation.AnimationUtils;
 import android.widget.EditText;
@@ -17,6 +18,8 @@ import android.widget.TextView;
 import android.widget.Toast;
 import android.content.res.ColorStateList;
 
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
@@ -32,6 +35,7 @@ import com.example.carshop.Manager.CartManager;
 import com.example.carshop.Manager.FavoritesManager;
 import com.example.carshop.R;
 import com.example.carshop.databinding.ActivityMainBinding;
+import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.database.DataSnapshot;
@@ -101,6 +105,21 @@ public class MainActivity extends BaseActivity implements CartManager.OnCartChan
     }
 
     private void setupBottomNavigation() {
+        BottomNavigationView bottomNavigationView = findViewById(R.id.bottomNavigationView);
+        if (bottomNavigationView != null) {
+            ViewGroup.MarginLayoutParams params =
+                    (ViewGroup.MarginLayoutParams) bottomNavigationView.getLayoutParams();
+
+            ViewCompat.setOnApplyWindowInsetsListener(bottomNavigationView, (v, insets) -> {
+                int bottomInset = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom;
+
+                params.bottomMargin = bottomInset;
+                bottomNavigationView.setLayoutParams(params);
+
+                return insets;
+            });
+        }
+
         binding.homeBtn.setOnClickListener(v -> {
             Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
             binding.homeBtn.startAnimation(flash);

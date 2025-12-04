@@ -3,10 +3,14 @@ package com.example.carshop.Activity;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.animation.Animation;
 import android.view.animation.AnimationUtils;
 import android.widget.TextView;
 import android.widget.Toast;
+
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 
 import com.example.carshop.Data.UserDataRepository;
 import com.example.carshop.Manager.CartManager;
@@ -16,6 +20,7 @@ import com.bumptech.glide.Glide;
 import com.example.carshop.Domain.UserProfile;
 import com.example.carshop.R;
 import com.example.carshop.databinding.ActivityProfileBinding;
+import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.database.DataSnapshot;
@@ -61,6 +66,27 @@ public class ProfileActivity extends BaseActivity {
     }
     
     private void setupBottomNavigation() {
+        BottomNavigationView bottomNavigationView = findViewById(R.id.bottomNavigationView);
+        View bottomNavContainer = findViewById(R.id.bottomNavigationViewContainer); // Lấy container của BottomNavigationView
+
+        if (bottomNavigationView != null) {
+            ViewGroup.MarginLayoutParams params =
+                    (ViewGroup.MarginLayoutParams) bottomNavigationView.getLayoutParams();
+
+            ViewCompat.setOnApplyWindowInsetsListener(bottomNavigationView, (v, insets) -> {
+                int bottomInset = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom;
+
+                params.bottomMargin = bottomInset;
+                bottomNavigationView.setLayoutParams(params);
+
+                return insets;
+            });
+        }
+
+        if (bottomNavContainer != null) {
+            ViewCompat.requestApplyInsets(bottomNavContainer);
+        }
+
         findViewById(R.id.homeBtn).setOnClickListener(v -> {
             Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
             v.startAnimation(flash);
@@ -208,18 +234,6 @@ public class ProfileActivity extends BaseActivity {
                     } else {
                         binding.imageView8.setImageResource(R.drawable.profile_icon);
                     }
-                } else {
-                    binding.userNameTxt.setText("New user");
-                    binding.profileDetailNameTxt.setText("Not set");
-                    if (authEmail != null) {
-                        binding.profileDetailEmailTxt.setText(authEmail);
-                    } else {
-                        binding.profileDetailEmailTxt.setText("Not set");
-                    }
-                    binding.profileDetailDobTxt.setText("Not set");
-                    binding.profileDetailGenderTxt.setText("Not set");
-                    binding.profileDetailLocationTxt.setText("Not set");
-                    binding.imageView8.setImageResource(R.drawable.profile_icon);
                 }
             }
 

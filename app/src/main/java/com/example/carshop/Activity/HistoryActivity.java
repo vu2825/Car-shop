@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.animation.Animation;
 import android.view.animation.AnimationUtils;
 import android.widget.EditText;
@@ -14,16 +15,21 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+
 
 import com.example.carshop.Adapter.OrdersAdapter;
 import com.example.carshop.Data.OrderRepository;
 import com.example.carshop.Domain.CartDomain;
+import com.example.carshop.Domain.CarDomain;
 import com.example.carshop.Domain.OrderDomain;
 import com.example.carshop.Domain.OrderStatus;
 import com.example.carshop.Manager.CartManager;
 import com.example.carshop.Manager.FavoritesManager;
 import com.example.carshop.R;
 import com.example.carshop.databinding.ActivityHistoryBinding;
+import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import com.google.firebase.auth.FirebaseAuth;
@@ -94,7 +100,7 @@ public class HistoryActivity extends BaseActivity implements OrdersAdapter.OnOrd
             public void onDataChange(@NonNull DataSnapshot snapshot) {
                 List<OrderDomain> orders = new ArrayList<>();
                 for (DataSnapshot child : snapshot.getChildren()) {
-                    OrderDomain order = child.getValue(OrderDomain.class);
+                    OrderDomain order = parseOrder(child);
                     if (order != null) {
                         orders.add(order);
                     }
@@ -114,7 +120,123 @@ public class HistoryActivity extends BaseActivity implements OrdersAdapter.OnOrd
         ordersQuery.addValueEventListener(ordersListener);
     }
 
+    private OrderDomain parseOrder(DataSnapshot snap) {
+        if (snap == null) return null;
+        OrderDomain o = new OrderDomain();
+        o.setId(snap.getKey());
+        o.setUserId(getString(snap, "userId"));
+        o.setUserEmail(getString(snap, "userEmail"));
+        o.setFullName(getString(snap, "fullName"));
+        o.setPhone(getString(snap, "phone"));
+        o.setAddress(getString(snap, "address"));
+        o.setPostalCode(getString(snap, "postalCode"));
+        o.setNote(getString(snap, "note"));
+        o.setCreatedAt(getLong(snap, "createdAt"));
+        o.setSubtotal(getDouble(snap, "subtotal"));
+        o.setDeliveryFee(getDouble(snap, "deliveryFee"));
+        o.setTotal(getDouble(snap, "total"));
+        o.setStatus(getString(snap, "status"));
+        ArrayList<CartDomain> items = new ArrayList<>();
+        DataSnapshot itemsSnap = snap.child("items");
+        for (DataSnapshot item : itemsSnap.getChildren()) {
+            CartDomain cart = parseCart(item);
+            if (cart != null) items.add(cart);
+        }
+        o.setItems(items);
+        Object rr = snap.child("reviewRating").getValue();
+        if (rr instanceof Number) {
+            o.setReviewRating(((Number) rr).floatValue());
+        } else if (rr instanceof String) {
+            try { o.setReviewRating(Float.parseFloat(((String) rr).trim())); } catch (Exception ignored) {}
+        }
+        o.setReviewComment(getString(snap, "reviewComment"));
+        o.setCancellationReason(getString(snap, "cancellationReason"));
+        return o;
+    }
+
+    private CartDomain parseCart(DataSnapshot snap) {
+        if (snap == null) return null;
+        CartDomain cart = new CartDomain();
+        cart.setQuantity((int) getDouble(snap, "quantity"));
+        CarDomain car = parseCar(snap.child("car"));
+        cart.setCar(car);
+        return cart;
+    }
+
+    private CarDomain parseCar(DataSnapshot snap) {
+        if (snap == null) return null;
+        CarDomain car = new CarDomain();
+        car.setId(snap.getKey());
+        car.setTitle(getString(snap, "title"));
+        car.setDescription(getString(snap, "description"));
+        car.setPicUrl(getString(snap, "picUrl"));
+        car.setTotalCapacity((int) getDouble(snap, "totalCapacity"));
+        car.setEngineOutput((int) getDouble(snap, "engineOutput"));
+        car.setHighestSpeed((int) getDouble(snap, "highestSpeed"));
+        car.setPrice(getDouble(snap, "price"));
+        car.setRating(getDouble(snap, "rating"));
+        car.setStockQuantity((int) getDouble(snap, "stockQuantity"));
+        car.setTotalSold((int) getDouble(snap, "totalSold"));
+        car.setCreatedAt(getLong(snap, "createdAt"));
+        car.setYear((int) getDouble(snap, "year"));
+        car.setMileage((int) getDouble(snap, "mileage"));
+        return car;
+    }
+
+    private String getString(DataSnapshot snap, String key) {
+        Object v = snap.child(key).getValue();
+        return v == null ? null : v.toString();
+    }
+
+    private double getDouble(DataSnapshot snap, String key) {
+        Object v = snap.child(key).getValue();
+        if (v instanceof Number) {
+            return ((Number) v).doubleValue();
+        }
+        if (v instanceof String) {
+            String s = ((String) v).trim();
+            s = s.replace(",", "");
+            s = s.replaceAll("[^0-9.-]", "");
+            int firstDot = s.indexOf('.');
+            int lastDot = s.lastIndexOf('.');
+            if (firstDot != lastDot) {
+                s = s.replace(".", "");
+            }
+            try {
+                return Double.parseDouble(s);
+            } catch (Exception ignored) {}
+        }
+        return 0;
+    }
+
+    private long getLong(DataSnapshot snap, String key) {
+        Object v = snap.child(key).getValue();
+        if (v instanceof Number) {
+            return ((Number) v).longValue();
+        }
+        if (v instanceof String) {
+            try { return Long.parseLong(((String) v).trim()); } catch (Exception ignored) {}
+        }
+        return 0;
+    }
+
     private void setupBottomNavigation() {
+        BottomNavigationView bottomNavigationView = findViewById(R.id.bottomNavigationView);
+        View bottomNavContainer = findViewById(R.id.bottomNavigationViewContainer);
+        if (bottomNavigationView != null) {
+            final ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) bottomNavigationView.getLayoutParams();
+            ViewCompat.setOnApplyWindowInsetsListener(bottomNavigationView, (v, insets) -> {
+                int bottomInset = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom;
+                params.bottomMargin = bottomInset;
+                v.setLayoutParams(params);
+                return insets;
+            });
+        }
+
+        if (bottomNavContainer != null) {
+            ViewCompat.requestApplyInsets(bottomNavContainer);
+        }
+
         findViewById(R.id.homeBtn).setOnClickListener(v -> {
             Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
             v.startAnimation(flash);

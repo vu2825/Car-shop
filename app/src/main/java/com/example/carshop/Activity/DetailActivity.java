@@ -14,7 +14,6 @@ import com.bumptech.glide.Glide;
 import com.example.carshop.Adapter.CarReviewsAdapter;
 import com.example.carshop.Domain.CarDomain;
 import com.example.carshop.Domain.CartDomain;
-import com.example.carshop.Domain.CartDomain;
 import com.example.carshop.Domain.OrderDomain;
 import com.example.carshop.Manager.FavoritesManager;
 import com.example.carshop.Manager.CartManager;
@@ -30,8 +29,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.Locale;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 public class DetailActivity extends BaseActivity {
     private ImageView backBtn;
@@ -78,9 +75,9 @@ public class DetailActivity extends BaseActivity {
 
         binding.titleTxt.setText(object.getTitle());
         binding.descriptionTxt.setText(object.getDescription());
-        binding.totalCapacityTxt.setText(object.getTotalCapacity());
-        binding.highestSpeedTxt.setText(object.getHighestSpeed());
-        binding.engineOutputTxt.setText(object.getEngineOutput());
+        binding.totalCapacityTxt.setText(object.getTotalCapacity() + " seats");
+        binding.highestSpeedTxt.setText(object.getHighestSpeed() + " KM/H");
+        binding.engineOutputTxt.setText(object.getEngineOutput() + " HP");
         binding.priceTxt.setText("VND " + NumberFormat.getNumberInstance(new Locale("vi","VN")).format(object.getPrice()));
         binding.stockTxt.setText(String.valueOf(object.getStockQuantity()));
         binding.purchasesTxt.setText(String.valueOf(object.getTotalSold()));
@@ -176,7 +173,7 @@ public class DetailActivity extends BaseActivity {
                 int count = 0;
 
                 for (DataSnapshot child : snapshot.getChildren()) {
-                    OrderDomain order = child.getValue(OrderDomain.class);
+                    OrderDomain order = parseOrder(child);
                     if (order == null || !order.hasReview() || order.getItems() == null) continue;
 
                     boolean containsCar = false;
@@ -341,15 +338,20 @@ public class DetailActivity extends BaseActivity {
         ArrayList<CarDomain> displayList = new ArrayList<>();
 
         android.widget.ArrayAdapter<CarDomain> adapter = new android.widget.ArrayAdapter<CarDomain>(
-                this, android.R.layout.simple_list_item_2, android.R.id.text1, displayList) {
+                this, R.layout.item_compare_suggestion, displayList) {
             @Override
             public android.view.View getView(int position, android.view.View convertView, android.view.ViewGroup parent) {
-                android.view.View view = super.getView(position, convertView, parent);
+                android.view.View view = convertView;
+                if (view == null) {
+                    view = android.view.LayoutInflater.from(parent.getContext()).inflate(R.layout.item_compare_suggestion, parent, false);
+                }
                 CarDomain car = displayList.get(position);
-                android.widget.TextView t1 = view.findViewById(android.R.id.text1);
-                android.widget.TextView t2 = view.findViewById(android.R.id.text2);
-                t1.setText(car.getTitle());
-                t2.setText("VND " + NumberFormat.getNumberInstance(new Locale("vi","VN")).format(car.getPrice()));
+                android.widget.TextView title = view.findViewById(R.id.suggestionTitle);
+                android.widget.TextView subtitle = view.findViewById(R.id.suggestionSubtitle);
+                android.widget.ImageView pic = view.findViewById(R.id.suggestionPic);
+                title.setText(car.getTitle());
+                subtitle.setText("VND " + NumberFormat.getNumberInstance(new Locale("vi","VN")).format(car.getPrice()));
+                com.bumptech.glide.Glide.with(parent.getContext()).load(car.getPicUrl()).into(pic);
                 return view;
             }
         };
@@ -377,7 +379,7 @@ public class DetailActivity extends BaseActivity {
             public void onDataChange(@androidx.annotation.NonNull DataSnapshot snapshot) {
                 allCars.clear();
                 for (DataSnapshot child : snapshot.getChildren()) {
-                    CarDomain car = child.getValue(CarDomain.class);
+                    CarDomain car = parseCar(child);
                     if (car == null) continue;
                     if (object.getId() != null && car.getId() != null && object.getId().equals(car.getId())) continue;
                     if (object.getTitle() != null && car.getTitle() != null && object.getTitle().equals(car.getTitle())) continue;
@@ -451,20 +453,98 @@ public class DetailActivity extends BaseActivity {
         });
     }
 
+    private CarDomain parseCar(DataSnapshot snap) {
+        if (snap == null) return null;
+        CarDomain car = new CarDomain();
+        car.setId(snap.getKey());
+        car.setTitle(getString(snap, "title"));
+        car.setDescription(getString(snap, "description"));
+        car.setPicUrl(getString(snap, "picUrl"));
+        car.setTotalCapacity((int) getDouble(snap, "totalCapacity"));
+        car.setEngineOutput((int) getDouble(snap, "engineOutput"));
+        car.setHighestSpeed((int) getDouble(snap, "highestSpeed"));
+        car.setPrice(getDouble(snap, "price"));
+        car.setRating(getDouble(snap, "rating"));
+        car.setStockQuantity((int) getDouble(snap, "stockQuantity"));
+        car.setTotalSold((int) getDouble(snap, "totalSold"));
+        car.setCreatedAt(getLong(snap, "createdAt"));
+        car.setYear((int) getDouble(snap, "year"));
+        car.setMileage((int) getDouble(snap, "mileage"));
+        return car;
+    }
+
+    private CartDomain parseCart(DataSnapshot snap) {
+        if (snap == null) return null;
+        CartDomain cart = new CartDomain();
+        cart.setQuantity((int) getDouble(snap, "quantity"));
+        DataSnapshot carSnap = snap.child("car");
+        CarDomain car = parseCar(carSnap);
+        cart.setCar(car);
+        return cart;
+    }
+
+    private OrderDomain parseOrder(DataSnapshot snap) {
+        if (snap == null) return null;
+        OrderDomain order = new OrderDomain();
+        order.setId(snap.getKey());
+        java.util.ArrayList<CartDomain> items = new java.util.ArrayList<>();
+        DataSnapshot itemsSnap = snap.child("items");
+        for (DataSnapshot child : itemsSnap.getChildren()) {
+            CartDomain c = parseCart(child);
+            if (c != null) items.add(c);
+        }
+        order.setItems(items);
+        double rr = getDouble(snap, "reviewRating");
+        if (rr > 0) order.setReviewRating((float) rr);
+        order.setReviewComment(getString(snap, "reviewComment"));
+        return order;
+    }
+
+    private String getString(DataSnapshot snap, String key) {
+        Object v = snap.child(key).getValue();
+        return v == null ? null : v.toString();
+    }
+
+    private double getDouble(DataSnapshot snap, String key) {
+        Object v = snap.child(key).getValue();
+        if (v instanceof Number) {
+            return ((Number) v).doubleValue();
+        }
+        if (v instanceof String) {
+            String s = ((String) v).trim();
+            s = s.replace(",", "");
+            s = s.replaceAll("[^0-9.-]", "");
+            int firstDot = s.indexOf('.');
+            int lastDot = s.lastIndexOf('.');
+            if (firstDot != lastDot) {
+                s = s.replace(".", "");
+            }
+            try {
+                return Double.parseDouble(s);
+            } catch (Exception ignored) {
+            }
+        }
+        return 0;
+    }
+
+    private long getLong(DataSnapshot snap, String key) {
+        Object v = snap.child(key).getValue();
+        if (v instanceof Number) {
+            return ((Number) v).longValue();
+        }
+        if (v instanceof String) {
+            try {
+                return Long.parseLong(((String) v).trim());
+            } catch (Exception ignored) {
+            }
+        }
+        return 0;
+    }
+
     private String inferBrand(String title) {
         if (title == null || title.isEmpty()) return "";
         String[] parts = title.split("\\s+");
         return parts.length > 0 ? parts[0] : title;
-    }
-
-    private int parseSeats(String capacity) {
-        if (capacity == null) return -1;
-        Pattern p = Pattern.compile("(\\d+)");
-        Matcher m = p.matcher(capacity);
-        if (m.find()) {
-            try { return Integer.parseInt(m.group(1)); } catch (Exception ignored) {}
-        }
-        return -1;
     }
 
     private double similarityScore(CarDomain base, CarDomain other) {
@@ -484,9 +564,9 @@ public class DetailActivity extends BaseActivity {
         String b2 = inferBrand(other.getTitle()).toLowerCase(Locale.US);
         if (!b1.isEmpty() && b1.equals(b2)) score += 3;
 
-        // Capacity / seats closeness
-        int s1 = parseSeats(base.getTotalCapacity());
-        int s2 = parseSeats(other.getTotalCapacity());
+        // Capacity / seats closeness (now directly using int) 
+        int s1 = base.getTotalCapacity();
+        int s2 = other.getTotalCapacity();
         if (s1 > 0 && s2 > 0) {
             int seatDiff = Math.abs(s1 - s2);
             if (seatDiff == 0) score += 3;
@@ -495,14 +575,21 @@ public class DetailActivity extends BaseActivity {
         }
 
         // Engine output or highest speed closeness (optional minor influence)
-        try {
-            int e1 = parseSeats(base.getEngineOutput());
-            int e2 = parseSeats(other.getEngineOutput());
-            if (e1 > 0 && e2 > 0) {
-                int de = Math.abs(e1 - e2);
-                if (de < 50) score += 1;
-            }
-        } catch (Exception ignored) {}
+        // Directly using int values.
+        int e1 = base.getEngineOutput();
+        int e2 = other.getEngineOutput();
+        if (e1 > 0 && e2 > 0) {
+            int de = Math.abs(e1 - e2);
+            if (de < 50) score += 1;
+        }
+
+        // Highest speed closeness (optional minor influence)
+        int h1 = base.getHighestSpeed();
+        int h2 = other.getHighestSpeed();
+        if (h1 > 0 && h2 > 0) {
+            int dh = Math.abs(h1 - h2);
+            if (dh < 20) score += 1;
+        }
 
         return score;
     }

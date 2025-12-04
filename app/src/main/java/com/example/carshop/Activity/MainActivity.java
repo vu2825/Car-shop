@@ -221,9 +221,9 @@ public class MainActivity extends BaseActivity implements CartManager.OnCartChan
         car.setTitle(getString(snap, "title"));
         car.setDescription(getString(snap, "description"));
         car.setPicUrl(getString(snap, "picUrl"));
-        car.setTotalCapacity(getString(snap, "TotalCapacity"));
-        car.setEngineOutput(getString(snap, "EngineOutput"));
-        car.setHighestSpeed(getString(snap, "HighestSpeed"));
+        car.setTotalCapacity((int) getDouble(snap, "totalCapacity"));
+        car.setEngineOutput((int) getDouble(snap, "engineOutput"));
+        car.setHighestSpeed((int) getDouble(snap, "highestSpeed"));
         car.setPrice(getDouble(snap, "price"));
         car.setRating(getDouble(snap, "rating"));
         car.setStockQuantity((int) getDouble(snap, "stockQuantity"));
@@ -388,7 +388,7 @@ public class MainActivity extends BaseActivity implements CartManager.OnCartChan
             public void onDataChange(@NonNull DataSnapshot snapshot) {
                 ArrayList<OrderDomain> orders = new ArrayList<>();
                 for (DataSnapshot orderSnapshot : snapshot.getChildren()) {
-                    OrderDomain order = orderSnapshot.getValue(OrderDomain.class);
+                    OrderDomain order = parseOrder(orderSnapshot);
                     if (order != null) orders.add(order);
                 }
                 Collections.sort(orders, (a, b) -> Long.compare(b.getCreatedAt(), a.getCreatedAt()));
@@ -499,6 +499,37 @@ public class MainActivity extends BaseActivity implements CartManager.OnCartChan
 
     }
 
+    private CartDomain parseCart(DataSnapshot snap) {
+        if (snap == null) return null;
+        CartDomain cart = new CartDomain();
+        Object q = snap.child("quantity").getValue();
+        int quantity = 0;
+        if (q instanceof Number) quantity = ((Number) q).intValue();
+        else if (q instanceof String) {
+            try { quantity = Integer.parseInt(((String) q).trim().replaceAll("[^0-9]", "")); } catch (Exception ignored) {}
+        }
+        cart.setQuantity(quantity);
+        CarDomain car = parseCar(snap.child("car"));
+        cart.setCar(car);
+        return cart;
+    }
+
+    private OrderDomain parseOrder(DataSnapshot snap) {
+        if (snap == null) return null;
+        OrderDomain order = new OrderDomain();
+        order.setId(snap.getKey());
+        order.setStatus(getString(snap, "status"));
+        order.setCreatedAt(getLong(snap, "createdAt"));
+        ArrayList<CartDomain> items = new ArrayList<>();
+        DataSnapshot itemsSnap = snap.child("items");
+        for (DataSnapshot child : itemsSnap.getChildren()) {
+            CartDomain c = parseCart(child);
+            if (c != null) items.add(c);
+        }
+        order.setItems(items);
+        return order;
+    }
+
     private void styleStatusChip(Chip chip, String status) {
         String s = status == null ? "" : status.toUpperCase(java.util.Locale.US);
         int bg;
@@ -545,11 +576,14 @@ public class MainActivity extends BaseActivity implements CartManager.OnCartChan
         EditText minEngineInput = dialogView.findViewById(R.id.minEngineInput);
         EditText minSeatInput = dialogView.findViewById(R.id.minSeatInput);
 
-        if (minPriceFilter != null) minPriceInput.setText(String.valueOf(minPriceFilter));
-        if (maxPriceFilter != null) maxPriceInput.setText(String.valueOf(maxPriceFilter));
+        if (minPriceFilter != null) minPriceInput.setText(java.text.NumberFormat.getNumberInstance(new java.util.Locale("vi","VN")).format(minPriceFilter.longValue()));
+        if (maxPriceFilter != null) maxPriceInput.setText(java.text.NumberFormat.getNumberInstance(new java.util.Locale("vi","VN")).format(maxPriceFilter.longValue()));
         if (minSpeedFilter != null) minSpeedInput.setText(String.valueOf(minSpeedFilter));
         if (minEngineOutputFilter != null) minEngineInput.setText(String.valueOf(minEngineOutputFilter));
         if (minSeatFilter != null) minSeatInput.setText(String.valueOf(minSeatFilter));
+
+        attachCurrencyFormatter(minPriceInput);
+        attachCurrencyFormatter(maxPriceInput);
 
         AlertDialog dialog = new AlertDialog.Builder(this)
                 .setView(dialogView)
@@ -626,19 +660,19 @@ public class MainActivity extends BaseActivity implements CartManager.OnCartChan
 
     private boolean matchesSpeed(CarDomain car) {
         if (minSpeedFilter == null) return true;
-        double speed = parseNumericValue(car.getHighestSpeed());
+        double speed = car.getHighestSpeed(); // Corrected: Direct use of int value
         return speed >= minSpeedFilter;
     }
 
     private boolean matchesEngineOutput(CarDomain car) {
         if (minEngineOutputFilter == null) return true;
-        double power = parseNumericValue(car.getEngineOutput());
+        double power = car.getEngineOutput(); // Corrected: Direct use of int value
         return power >= minEngineOutputFilter;
     }
 
     private boolean matchesSeats(CarDomain car) {
         if (minSeatFilter == null) return true;
-        double seats = parseNumericValue(car.getTotalCapacity());
+        double seats = car.getTotalCapacity(); // Corrected: Direct use of int value
         return seats >= minSeatFilter;
     }
 
@@ -651,8 +685,10 @@ public class MainActivity extends BaseActivity implements CartManager.OnCartChan
 
     private Double parseDoubleOrNull(String text) {
         if (text == null || text.trim().isEmpty()) return null;
+        String digits = text.replaceAll("[^0-9]", "");
+        if (digits.isEmpty()) return null;
         try {
-            return Double.parseDouble(text.trim());
+            return Double.parseDouble(digits);
         } catch (NumberFormatException e) {
             Toast.makeText(this, "Invalid number: " + text, Toast.LENGTH_SHORT).show();
             return null;
@@ -661,13 +697,40 @@ public class MainActivity extends BaseActivity implements CartManager.OnCartChan
 
     private double parseNumericValue(String raw) {
         if (raw == null) return 0;
-        String digits = raw.replaceAll("[^0-9.]", "");
+        String digits = raw.replaceAll("[^0-9]", "");
         if (digits.isEmpty()) return 0;
         try {
             return Double.parseDouble(digits);
         } catch (NumberFormatException e) {
             return 0;
         }
+    }
+
+    private void attachCurrencyFormatter(android.widget.EditText input) {
+        java.util.Locale locale = new java.util.Locale("vi","VN");
+        java.text.NumberFormat nf = java.text.NumberFormat.getNumberInstance(locale);
+        input.addTextChangedListener(new android.text.TextWatcher() {
+            boolean selfChange = false;
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            @Override
+            public void afterTextChanged(android.text.Editable s) {
+                if (selfChange) return;
+                String raw = s.toString();
+                String digits = raw.replaceAll("[^0-9]", "");
+                if (digits.isEmpty()) return;
+                try {
+                    long value = Long.parseLong(digits);
+                    String formatted = nf.format(value);
+                    if (!formatted.equals(raw)) {
+                        selfChange = true;
+                        input.setText(formatted);
+                        input.setSelection(formatted.length());
+                        selfChange = false;
+                    }
+                } catch (Exception ignored) {}
+            }
+        });
     }
 
     private void loadUserHeader(FirebaseUser currentUser) {
@@ -680,7 +743,8 @@ public class MainActivity extends BaseActivity implements CartManager.OnCartChan
                     binding.userNameHeader.setText(userProfile.getFullName());
                 } else if (currentUser.getDisplayName() != null && !currentUser.getDisplayName().isEmpty()) {
                     binding.userNameHeader.setText(currentUser.getDisplayName());
-                } else {
+                }
+                else {
                     binding.userNameHeader.setText("User");
                 }
                 if (userProfile != null && userProfile.getProfilePictureUrl() != null && !userProfile.getProfilePictureUrl().isEmpty()) {

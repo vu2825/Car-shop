@@ -7,9 +7,9 @@ public class CarDomain implements Serializable {
     private String title;
     private String description;
     private String picUrl;
-    private String TotalCapacity;
-    private String EngineOutput;
-    private String HighestSpeed;
+    private int totalCapacity; // Changed type to int
+    private int engineOutput;  // Changed type to int
+    private int highestSpeed;  // Changed type to int
     private double price;
     private double rating;
     private int stockQuantity;
@@ -53,28 +53,28 @@ public class CarDomain implements Serializable {
         this.picUrl = picUrl;
     }
 
-    public String getTotalCapacity() {
-        return TotalCapacity;
+    public int getTotalCapacity() {
+        return totalCapacity;
     }
 
-    public void setTotalCapacity(String totalCapacity) {
-        TotalCapacity = totalCapacity;
+    public void setTotalCapacity(int totalCapacity) {
+        this.totalCapacity = totalCapacity;
     }
 
-    public String getEngineOutput() {
-        return EngineOutput;
+    public int getEngineOutput() {
+        return engineOutput;
     }
 
-    public void setEngineOutput(String engineOutput) {
-        EngineOutput = engineOutput;
+    public void setEngineOutput(int engineOutput) {
+        this.engineOutput = engineOutput;
     }
 
-    public String getHighestSpeed() {
-        return HighestSpeed;
+    public int getHighestSpeed() {
+        return highestSpeed;
     }
 
-    public void setHighestSpeed(String highestSpeed) {
-        HighestSpeed = highestSpeed;
+    public void setHighestSpeed(int highestSpeed) {
+        this.highestSpeed = highestSpeed;
     }
 
     public double getPrice() {

@@ -214,9 +214,9 @@ public class AdminActivity extends BaseActivity {
         car.setTitle(getString(snap, "title"));
         car.setDescription(getString(snap, "description"));
         car.setPicUrl(getString(snap, "picUrl"));
-        car.setTotalCapacity(getString(snap, "TotalCapacity"));
-        car.setEngineOutput(getString(snap, "EngineOutput"));
-        car.setHighestSpeed(getString(snap, "HighestSpeed"));
+        car.setTotalCapacity((int) getDouble(snap, "totalCapacity"));
+        car.setEngineOutput((int) getDouble(snap, "engineOutput"));
+        car.setHighestSpeed((int) getDouble(snap, "highestSpeed"));
         car.setPrice(getDouble(snap, "price"));
         car.setRating(getDouble(snap, "rating"));
         car.setStockQuantity((int) getDouble(snap, "stockQuantity"));

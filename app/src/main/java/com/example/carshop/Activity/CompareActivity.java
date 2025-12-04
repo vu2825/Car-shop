@@ -39,9 +39,9 @@ public class CompareActivity extends BaseActivity {
     private void bindCarLeft(CarDomain car) {
         binding.leftTitle.setText(car.getTitle());
         binding.leftPrice.setText("VND " + NumberFormat.getNumberInstance(new Locale("vi","VN")).format(car.getPrice()));
-        binding.leftCapacity.setText(car.getTotalCapacity());
-        binding.leftSpeed.setText(car.getHighestSpeed());
-        binding.leftEngine.setText(car.getEngineOutput());
+        binding.leftCapacity.setText(car.getTotalCapacity() + " seats");
+        binding.leftSpeed.setText(car.getHighestSpeed() + " KM/H");
+        binding.leftEngine.setText(car.getEngineOutput() + " HP");
         binding.leftRating.setText(String.format(Locale.US, "%.1f", car.getRating()));
         Glide.with(this).load(car.getPicUrl()).into(binding.leftPic);
     }
@@ -49,9 +49,9 @@ public class CompareActivity extends BaseActivity {
     private void bindCarRight(CarDomain car) {
         binding.rightTitle.setText(car.getTitle());
         binding.rightPrice.setText("VND " + NumberFormat.getNumberInstance(new Locale("vi","VN")).format(car.getPrice()));
-        binding.rightCapacity.setText(car.getTotalCapacity());
-        binding.rightSpeed.setText(car.getHighestSpeed());
-        binding.rightEngine.setText(car.getEngineOutput());
+        binding.rightCapacity.setText(car.getTotalCapacity() + " seats");
+        binding.rightSpeed.setText(car.getHighestSpeed() + " KM/H");
+        binding.rightEngine.setText(car.getEngineOutput() + " HP");
         binding.rightRating.setText(String.format(Locale.US, "%.1f", car.getRating()));
         Glide.with(this).load(car.getPicUrl()).into(binding.rightPic);
     }

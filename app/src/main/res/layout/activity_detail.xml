@@ -348,7 +348,7 @@
                                     android:layout_height="wrap_content"
                                     android:text="VND 0"
                                     android:textStyle="bold"
-                                    android:textSize="26sp"
+                                    android:textSize="20sp"
                                     android:textColor="@color/black" />
                             </LinearLayout>
 
@@ -371,7 +371,7 @@
                                     android:background="@drawable/white_bg"
                                     android:text="Compare"
                                     android:textColor="@color/black"
-                                    android:textSize="20sp" />
+                                    android:textSize="17sp" />
 
                                 <androidx.appcompat.widget.AppCompatButton
                                     android:id="@+id/addToCartBtn"
@@ -382,7 +382,7 @@
                                     android:background="@drawable/black_bg"
                                     android:text="Buy Now"
                                     android:textColor="@color/white"
-                                    android:textSize="20sp" />
+                                    android:textSize="17sp" />
                             </LinearLayout>
                         </LinearLayout>
 

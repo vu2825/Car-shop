@@ -74,7 +74,7 @@
                 android:layout_height="wrap_content"
                 android:textColor="@color/black"
                 android:textSize="16sp"
-                tools:text="VND 0" />
+                tools:text="Price: VND 0" />
 
             <TextView
                 android:id="@+id/leftCapacity"
@@ -82,7 +82,7 @@
                 android:layout_height="wrap_content"
                 android:textColor="@color/black"
                 android:textSize="16sp"
-                tools:text="4 seats" />
+                tools:text="TC: 4 seats" />
 
             <TextView
                 android:id="@+id/leftSpeed"
@@ -90,7 +90,7 @@
                 android:layout_height="wrap_content"
                 android:textColor="@color/black"
                 android:textSize="16sp"
-                tools:text="200 km/h" />
+                tools:text="HS: 200 km/h" />
 
             <TextView
                 android:id="@+id/leftEngine"
@@ -98,7 +98,7 @@
                 android:layout_height="wrap_content"
                 android:textColor="@color/black"
                 android:textSize="16sp"
-                tools:text="300 HP" />
+                tools:text="EO: 300 HP" />
 
             <TextView
                 android:id="@+id/leftRating"
@@ -106,7 +106,7 @@
                 android:layout_height="wrap_content"
                 android:textColor="@color/black"
                 android:textSize="16sp"
-                tools:text="4.5" />
+                tools:text="Rating: 4.5" />
         </LinearLayout>
 
         <LinearLayout

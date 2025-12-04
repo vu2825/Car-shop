@@ -77,9 +77,9 @@ public class AddListingActivity extends BaseActivity {
         // Set default values for optional fields
         car.setDescription(""); // Can be edited later
         car.setPicUrl(""); // Can be added later
-        car.setTotalCapacity(""); // Can be added later
-        car.setEngineOutput(""); // Can be added later
-        car.setHighestSpeed(""); // Can be added later
+        car.setTotalCapacity(0); // Can be added later
+        car.setEngineOutput(0); // Can be added later
+        car.setHighestSpeed(0); // Can be added later
         car.setRating(0.0); // Default rating
         car.setStockQuantity(stock);
         car.setTotalSold(0);

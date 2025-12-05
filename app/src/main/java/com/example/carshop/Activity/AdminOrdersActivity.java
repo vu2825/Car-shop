@@ -16,6 +16,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
+import com.example.carshop.Domain.CarDomain;
 import com.example.carshop.Adapter.AdminOrdersAdapter;
 import com.example.carshop.Data.OrderRepository;
 import com.example.carshop.Domain.CartDomain;
@@ -49,6 +50,7 @@ public class AdminOrdersActivity extends BaseActivity implements AdminOrdersAdap
 
         setupRecycler();
         setupToolbar();
+        applyBottomNavigationInsets(binding.adminBottomNav);
         setupBottomNavigation();
         listenForOrders();
     }
@@ -84,7 +86,7 @@ public class AdminOrdersActivity extends BaseActivity implements AdminOrdersAdap
             public void onDataChange(@NonNull DataSnapshot snapshot) {
                 List<OrderDomain> orders = new ArrayList<>();
                 for (DataSnapshot child : snapshot.getChildren()) {
-                    OrderDomain order = child.getValue(OrderDomain.class);
+                    OrderDomain order = parseOrder(child);
                     if (order != null) {
                         orders.add(order);
                     }
@@ -138,9 +140,8 @@ public class AdminOrdersActivity extends BaseActivity implements AdminOrdersAdap
 
     private void navigate(Class<?> destination) {
         Intent intent = new Intent(this, destination);
-        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
         startActivity(intent);
-        finish();
     }
 
     @Override
@@ -228,5 +229,107 @@ public class AdminOrdersActivity extends BaseActivity implements AdminOrdersAdap
         }
         String suffix = orderId.substring(orderId.length() - 6);
         return "Order #" + suffix.toUpperCase(Locale.US);
+    }
+
+    private OrderDomain parseOrder(DataSnapshot snap) {
+        if (snap == null) return null;
+        OrderDomain order = new OrderDomain();
+        order.setId(snap.getKey());
+        order.setUserId(getString(snap, "userId"));
+        order.setUserEmail(getString(snap, "userEmail"));
+        order.setFullName(getString(snap, "fullName"));
+        order.setPhone(getString(snap, "phone"));
+        order.setAddress(getString(snap, "address"));
+        order.setPostalCode(getString(snap, "postalCode"));
+        order.setNote(getString(snap, "note"));
+        order.setStatus(getString(snap, "status"));
+        order.setCreatedAt(getLong(snap, "createdAt"));
+        order.setSubtotal(getDouble(snap, "subtotal"));
+        order.setDeliveryFee(getDouble(snap, "deliveryFee"));
+        order.setTotal(getDouble(snap, "total"));
+
+        Object rr = snap.child("reviewRating").getValue();
+        if (rr instanceof Number) {
+            order.setReviewRating(((Number) rr).floatValue());
+        } else if (rr instanceof String) {
+            try { order.setReviewRating(Float.parseFloat(((String) rr).trim())); } catch (Exception ignored) {}
+        }
+        order.setReviewComment(getString(snap, "reviewComment"));
+        order.setCancellationReason(getString(snap, "cancellationReason"));
+
+        ArrayList<CartDomain> items = new ArrayList<>();
+        for (DataSnapshot itemSnap : snap.child("items").getChildren()) {
+            CartDomain cd = parseCart(itemSnap);
+            if (cd != null) items.add(cd);
+        }
+        order.setItems(items);
+        return order;
+    }
+
+    private CartDomain parseCart(DataSnapshot snap) {
+        if (snap == null) return null;
+        CartDomain cart = new CartDomain();
+        cart.setQuantity(getInt(snap, "quantity"));
+        DataSnapshot carSnap = snap.child("car");
+        cart.setCar(parseCar(carSnap));
+        return cart;
+    }
+
+    private CarDomain parseCar(DataSnapshot snap) {
+        if (snap == null || !snap.exists()) return null;
+        CarDomain car = new CarDomain();
+        car.setId(getString(snap, "id"));
+        car.setTitle(getString(snap, "title"));
+        car.setDescription(getString(snap, "description"));
+        car.setPicUrl(getString(snap, "picUrl"));
+        car.setTotalCapacity(getInt(snap, "totalCapacity"));
+        car.setEngineOutput(getInt(snap, "engineOutput"));
+        car.setHighestSpeed(getInt(snap, "highestSpeed"));
+        car.setPrice(getDouble(snap, "price"));
+        car.setRating(getDouble(snap, "rating"));
+        car.setStockQuantity(getInt(snap, "stockQuantity"));
+        car.setTotalSold(getInt(snap, "totalSold"));
+        car.setCreatedAt(getLong(snap, "createdAt"));
+        car.setYear(getInt(snap, "year"));
+        car.setMileage(getInt(snap, "mileage"));
+        return car;
+    }
+
+    private String getString(DataSnapshot snap, String key) {
+        Object v = snap.child(key).getValue();
+        return v == null ? null : v.toString();
+    }
+
+    private long getLong(DataSnapshot snap, String key) {
+        Object v = snap.child(key).getValue();
+        if (v instanceof Number) return ((Number) v).longValue();
+        if (v instanceof String) {
+            try { return Long.parseLong(((String) v).trim()); } catch (Exception ignored) {}
+        }
+        return 0L;
+    }
+
+    private double getDouble(DataSnapshot snap, String key) {
+        Object v = snap.child(key).getValue();
+        if (v instanceof Number) return ((Number) v).doubleValue();
+        if (v instanceof String) {
+            String s = ((String) v).trim();
+            s = s.replace(",", "");
+            s = s.replaceAll("[^0-9.-]", "");
+            int firstDot = s.indexOf('.');
+            int lastDot = s.lastIndexOf('.');
+            if (firstDot != lastDot) s = s.replace(".", "");
+            try { return Double.parseDouble(s); } catch (Exception ignored) {}
+        }
+        return 0.0;
+    }
+
+    private int getInt(DataSnapshot snap, String key) {
+        Object v = snap.child(key).getValue();
+        if (v instanceof Number) return ((Number) v).intValue();
+        if (v instanceof String) {
+            try { return (int) Double.parseDouble(((String) v).trim().replace(",", "")); } catch (Exception ignored) {}
+        }
+        return 0;
     }
 }

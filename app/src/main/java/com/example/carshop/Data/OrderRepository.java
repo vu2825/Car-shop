@@ -58,7 +58,7 @@ public class OrderRepository {
         orderRef.addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
-                OrderDomain order = snapshot.getValue(OrderDomain.class);
+                OrderDomain order = parseOrder(snapshot);
                 if (order == null) {
                     if (callback != null) {
                         callback.onError("Order not found");
@@ -86,7 +86,6 @@ public class OrderRepository {
                             }
                         });
             }
-
             @Override
             public void onCancelled(@NonNull DatabaseError error) {
                 if (callback != null) {
@@ -94,6 +93,54 @@ public class OrderRepository {
                 }
             }
         });
+    }
+
+    private static OrderDomain parseOrder(DataSnapshot snap) {
+        if (snap == null) return null;
+        OrderDomain order = new OrderDomain();
+        order.setId(snap.getKey());
+        Object status = snap.child("status").getValue();
+        order.setStatus(status == null ? null : status.toString());
+        Object itemsNode = snap.child("items").getValue();
+        java.util.ArrayList<CartDomain> items = new java.util.ArrayList<>();
+        for (DataSnapshot itemSnap : snap.child("items").getChildren()) {
+            CartDomain cd = parseCart(itemSnap);
+            if (cd != null) items.add(cd);
+        }
+        order.setItems(items);
+        return order;
+    }
+
+    private static CartDomain parseCart(DataSnapshot snap) {
+        if (snap == null) return null;
+        CartDomain cart = new CartDomain();
+        Object q = snap.child("quantity").getValue();
+        int qty = 0;
+        if (q instanceof Number) qty = ((Number) q).intValue();
+        else if (q instanceof String) { try { qty = (int) Double.parseDouble(((String) q).trim().replace(",", "")); } catch (Exception ignored) {} }
+        cart.setQuantity(qty);
+        cart.setCar(parseCar(snap.child("car")));
+        return cart;
+    }
+
+    private static CarDomain parseCar(DataSnapshot snap) {
+        if (snap == null || !snap.exists()) return null;
+        CarDomain car = new CarDomain();
+        Object id = snap.child("id").getValue();
+        car.setId(id == null ? null : id.toString());
+        Object title = snap.child("title").getValue();
+        car.setTitle(title == null ? null : title.toString());
+        Object stock = snap.child("stockQuantity").getValue();
+        if (stock instanceof Number) car.setStockQuantity(((Number) stock).intValue());
+        else if (stock instanceof String) {
+            try { car.setStockQuantity((int) Double.parseDouble(((String) stock).trim().replace(",", ""))); } catch (Exception ignored) {}
+        }
+        Object sold = snap.child("totalSold").getValue();
+        if (sold instanceof Number) car.setTotalSold(((Number) sold).intValue());
+        else if (sold instanceof String) {
+            try { car.setTotalSold((int) Double.parseDouble(((String) sold).trim().replace(",", ""))); } catch (Exception ignored) {}
+        }
+        return car;
     }
 
     private static void handleInventoryAdjustment(OrderDomain order, String oldStatus, String newStatus) {
@@ -119,7 +166,7 @@ public class OrderRepository {
             carsRef().child(carId).addListenerForSingleValueEvent(new ValueEventListener() {
                 @Override
                 public void onDataChange(@NonNull DataSnapshot snapshot) {
-                    CarDomain car = snapshot.getValue(CarDomain.class);
+                    CarDomain car = parseCar(snapshot);
                     if (car == null) return;
 
                     int currentStock = car.getStockQuantity();

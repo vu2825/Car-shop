@@ -53,6 +53,7 @@ public class AdminUsersActivity extends BaseActivity {
         usersRef = FirebaseDatabase.getInstance().getReference("users");
 
         setupToolbar();
+        applyBottomNavigationInsets(binding.adminBottomNav);
         setupBottomNavigation();
         setupRecycler();
         setupSearch();
@@ -113,21 +114,25 @@ public class AdminUsersActivity extends BaseActivity {
         binding.dashboardBtn.setOnClickListener(v -> {
             Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
             v.startAnimation(flash);
-            startActivity(new Intent(this, AdminActivity.class));
-            
-            finish();
+            Intent intent = new Intent(this, AdminActivity.class);
+            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            startActivity(intent);
         });
         binding.listingsBtn.setOnClickListener(v -> {
             Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
             v.startAnimation(flash);
             
-            startActivity(new Intent(this, ListingsActivity.class));
+            Intent intent = new Intent(this, ListingsActivity.class);
+            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            startActivity(intent);
         });
         binding.ordersBtn.setOnClickListener(v -> {
             Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
             v.startAnimation(flash);
             
-            startActivity(new Intent(this, AdminOrdersActivity.class));
+            Intent intent = new Intent(this, AdminOrdersActivity.class);
+            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            startActivity(intent);
         });
         binding.usersBtn.setOnClickListener(v -> {
             Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
@@ -137,7 +142,9 @@ public class AdminUsersActivity extends BaseActivity {
             Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
             v.startAnimation(flash);
             
-            startActivity(new Intent(this, AdminSettingsActivity.class));
+            Intent intent = new Intent(this, AdminSettingsActivity.class);
+            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            startActivity(intent);
         });
     }
 

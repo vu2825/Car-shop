@@ -1,9 +1,13 @@
 package com.example.carshop.Activity;
 
 import android.os.Bundle;
+import android.view.ViewGroup;
 import android.view.animation.Animation;
 import android.view.animation.AnimationUtils;
 import android.widget.Toast;
+
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 
 import com.example.carshop.Domain.CarDomain;
 import com.example.carshop.R;
@@ -24,6 +28,18 @@ public class AddListingActivity extends BaseActivity {
         carsRef = FirebaseDatabase.getInstance().getReference("Cars");
 
         setupClickListeners();
+
+        // Apply window insets to addListingBtn
+        ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) binding.addListingBtn.getLayoutParams();
+        int initialBottomMargin = params.bottomMargin; // Store the initial bottom margin
+        ViewCompat.setOnApplyWindowInsetsListener(binding.addListingBtn, (v, insets) -> {
+            int bottomInset = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom;
+
+            params.bottomMargin = initialBottomMargin + bottomInset;
+            binding.addListingBtn.setLayoutParams(params);
+
+            return insets;
+        });
     }
 
     private void setupClickListeners() {
@@ -73,7 +89,7 @@ public class AddListingActivity extends BaseActivity {
             Toast.makeText(this, "Invalid number format for year, price, mileage, or stock", Toast.LENGTH_SHORT).show();
             return;
         }
-        
+
         // Set default values for optional fields
         car.setDescription(""); // Can be edited later
         car.setPicUrl(""); // Can be added later

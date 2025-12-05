@@ -60,6 +60,7 @@ public class AdminActivity extends BaseActivity {
         ordersRef = database.getReference("orders");
         usersRef = database.getReference("users");
 
+        applyBottomNavigationInsets(binding.adminBottomNav);
         setupBottomNavigation();
         setupRecentListingsSection();
         loadStatistics();
@@ -87,27 +88,35 @@ public class AdminActivity extends BaseActivity {
             Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
             v.startAnimation(flash);
 
-            startActivity(new Intent(this, ListingsActivity.class));
+            Intent intent = new Intent(this, ListingsActivity.class);
+            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            startActivity(intent);
         });
 
         binding.ordersBtn.setOnClickListener(v -> {Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
             v.startAnimation(flash);
 
-            startActivity(new Intent(this, AdminOrdersActivity.class));
+            Intent intent = new Intent(this, AdminOrdersActivity.class);
+            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            startActivity(intent);
         });
 
         binding.usersBtn.setOnClickListener(v -> {
             Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
             v.startAnimation(flash);
 
-            startActivity(new Intent(this, AdminUsersActivity.class));
+            Intent intent = new Intent(this, AdminUsersActivity.class);
+            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            startActivity(intent);
         });
 
         binding.settingsBtn.setOnClickListener(v -> {
             Animation flash = AnimationUtils.loadAnimation(this, R.anim.flash);
             v.startAnimation(flash);
 
-            startActivity(new Intent(this, AdminSettingsActivity.class));
+            Intent intent = new Intent(this, AdminSettingsActivity.class);
+            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            startActivity(intent);
         });
     }
 
@@ -214,16 +223,16 @@ public class AdminActivity extends BaseActivity {
         car.setTitle(getString(snap, "title"));
         car.setDescription(getString(snap, "description"));
         car.setPicUrl(getString(snap, "picUrl"));
-        car.setTotalCapacity((int) getDouble(snap, "totalCapacity"));
-        car.setEngineOutput((int) getDouble(snap, "engineOutput"));
-        car.setHighestSpeed((int) getDouble(snap, "highestSpeed"));
+        car.setTotalCapacity(getInt(snap, "totalCapacity"));
+        car.setEngineOutput(getInt(snap, "engineOutput"));
+        car.setHighestSpeed(getInt(snap, "highestSpeed"));
         car.setPrice(getDouble(snap, "price"));
         car.setRating(getDouble(snap, "rating"));
-        car.setStockQuantity((int) getDouble(snap, "stockQuantity"));
-        car.setTotalSold((int) getDouble(snap, "totalSold"));
+        car.setStockQuantity(getInt(snap, "stockQuantity"));
+        car.setTotalSold(getInt(snap, "totalSold"));
         car.setCreatedAt(getLong(snap, "createdAt"));
-        car.setYear((int) getDouble(snap, "year"));
-        car.setMileage((int) getDouble(snap, "mileage"));
+        car.setYear(getInt(snap, "year"));
+        car.setMileage(getInt(snap, "mileage"));
         return car;
     }
 
@@ -264,6 +273,15 @@ public class AdminActivity extends BaseActivity {
                 return Long.parseLong(((String) v).trim());
             } catch (Exception ignored) {
             }
+        }
+        return 0;
+    }
+
+    private int getInt(DataSnapshot snap, String key) {
+        Object v = snap.child(key).getValue();
+        if (v instanceof Number) return ((Number) v).intValue();
+        if (v instanceof String) {
+            try { return (int) Double.parseDouble(((String) v).trim().replace(",", "")); } catch (Exception ignored) {}
         }
         return 0;
     }

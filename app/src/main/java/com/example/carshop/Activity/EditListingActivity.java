@@ -1,11 +1,14 @@
 package com.example.carshop.Activity;
 
 import android.os.Bundle;
+import android.view.ViewGroup;
 import android.view.animation.Animation;
 import android.view.animation.AnimationUtils;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 
 import com.example.carshop.Domain.CarDomain;
 import com.example.carshop.R;
@@ -36,6 +39,28 @@ public class EditListingActivity extends AppCompatActivity {
 
         loadCarData();
         setupClickListeners();
+
+        ViewGroup.MarginLayoutParams saveChangesBtnParams = (ViewGroup.MarginLayoutParams) binding.saveChangesBtn.getLayoutParams();
+        int initialBottomMarginSaveChangesBtn = saveChangesBtnParams.bottomMargin; // Store the initial bottom margin
+        ViewCompat.setOnApplyWindowInsetsListener(binding.saveChangesBtn, (v, insets) -> {
+            int bottomInset = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom;
+
+            saveChangesBtnParams.bottomMargin = initialBottomMarginSaveChangesBtn + bottomInset;
+            binding.saveChangesBtn.setLayoutParams(saveChangesBtnParams);
+
+            return insets;
+        });
+
+        ViewGroup.MarginLayoutParams deleteBtnParams = (ViewGroup.MarginLayoutParams) binding.deleteBtn.getLayoutParams();
+        int initialBottomMarginDeleteBtn = deleteBtnParams.bottomMargin; // Store the initial bottom margin
+        ViewCompat.setOnApplyWindowInsetsListener(binding.deleteBtn, (v, insets) -> {
+            int bottomInset = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom;
+
+            deleteBtnParams.bottomMargin = initialBottomMarginDeleteBtn + bottomInset;
+            binding.deleteBtn.setLayoutParams(deleteBtnParams);
+
+            return insets;
+        });
     }
 
     private void loadCarData() {

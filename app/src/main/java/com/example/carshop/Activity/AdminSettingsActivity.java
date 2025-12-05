@@ -23,6 +23,7 @@ public class AdminSettingsActivity extends BaseActivity {
 
         auth = FirebaseAuth.getInstance();
 
+        applyBottomNavigationInsets(binding.adminBottomNav);
         setupClickListeners();
     }
 
@@ -111,9 +112,8 @@ public class AdminSettingsActivity extends BaseActivity {
 
     private void navigate(Class<?> destination) {
         Intent intent = new Intent(this, destination);
-        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
         startActivity(intent);
-        finish();
     }
 
 }

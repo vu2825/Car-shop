@@ -10,6 +10,7 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 
+import com.example.carshop.Domain.CarDomain;
 import com.example.carshop.Domain.CartDomain;
 import com.example.carshop.Domain.OrderDomain;
 import com.example.carshop.R;
@@ -51,7 +52,7 @@ public class AdminReviewChartActivity extends BaseActivity {
                 Map<String, ProductReviewStats> statsByCarId = new HashMap<>();
 
                 for (DataSnapshot child : snapshot.getChildren()) {
-                    OrderDomain order = child.getValue(OrderDomain.class);
+                    OrderDomain order = parseOrder(child);
                     if (order == null || order.getItems() == null) continue;
 
                     Float reviewRating = order.getReviewRating();
@@ -102,6 +103,48 @@ public class AdminReviewChartActivity extends BaseActivity {
             double ratio = maxScore > 0 ? (score / maxScore) : 0;
             addBar(s.title, avg, s.reviewCount, ratio);
         }
+    }
+
+    private OrderDomain parseOrder(DataSnapshot snap) {
+        if (snap == null) return null;
+        OrderDomain order = new OrderDomain();
+        order.setId(snap.getKey());
+        Object rr = snap.child("reviewRating").getValue();
+        if (rr instanceof Number) {
+            order.setReviewRating(((Number) rr).floatValue());
+        } else if (rr instanceof String) {
+            try { order.setReviewRating(Float.parseFloat(((String) rr).trim())); } catch (Exception ignored) {}
+        }
+        ArrayList<CartDomain> items = new ArrayList<>();
+        for (DataSnapshot itemSnap : snap.child("items").getChildren()) {
+            CartDomain cd = parseCart(itemSnap);
+            if (cd != null) items.add(cd);
+        }
+        order.setItems(items);
+        return order;
+    }
+
+    private CartDomain parseCart(DataSnapshot snap) {
+        if (snap == null) return null;
+        CartDomain cart = new CartDomain();
+        Object q = snap.child("quantity").getValue();
+        int qty = 0;
+        if (q instanceof Number) qty = ((Number) q).intValue();
+        else if (q instanceof String) { try { qty = (int) Double.parseDouble(((String) q).trim()); } catch (Exception ignored) {} }
+        cart.setQuantity(qty);
+        DataSnapshot carSnap = snap.child("car");
+        cart.setCar(parseCar(carSnap));
+        return cart;
+    }
+
+    private CarDomain parseCar(DataSnapshot snap) {
+        if (snap == null || !snap.exists()) return null;
+        CarDomain car = new CarDomain();
+        Object id = snap.child("id").getValue();
+        car.setId(id == null ? null : id.toString());
+        Object title = snap.child("title").getValue();
+        car.setTitle(title == null ? null : title.toString());
+        return car;
     }
 
     private void addBar(String title, double avgRating, int reviewCount, double ratio) {

@@ -16,6 +16,7 @@
         android:orientation="horizontal"
         android:paddingStart="16dp"
         android:paddingEnd="16dp"
+        android:layout_marginTop="26dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
@@ -188,15 +189,15 @@
             <EditText
                 android:id="@+id/stockEdt"
                 android:layout_width="match_parent"
-                android:layout_height="50dp"
+                android:layout_height="54dp"
                 android:layout_marginTop="8dp"
                 android:background="@drawable/bg_dashboard_card"
+                android:hint="5"
+                android:inputType="number"
                 android:paddingStart="16dp"
                 android:paddingEnd="16dp"
-                android:inputType="number"
                 android:textColor="@android:color/white"
-                android:hint="5"
-                android:textColorHint="#596076"/>
+                android:textColorHint="#596076" />
 
         </LinearLayout>
     </ScrollView>

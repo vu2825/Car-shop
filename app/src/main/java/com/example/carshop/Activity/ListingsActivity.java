@@ -34,6 +34,7 @@ public class ListingsActivity extends BaseActivity {
         binding = ActivityListingsBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
+        applyBottomNavigationInsets(binding.adminBottomNav);
         setupRecyclerView();
         loadListings();
         setupNavigation();

@@ -107,73 +107,53 @@
                 android:hint="Camry"
                 android:textColorHint="#596076"/>
 
-            <!-- Year -->
+            <!-- Description -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:text="Year"
+                android:text="Description"
                 android:textColor="@android:color/white"
                 android:textSize="16sp"
                 android:textStyle="bold"/>
 
             <EditText
-                android:id="@+id/yearEdt"
+                android:id="@+id/descriptionEdt"
                 android:layout_width="match_parent"
-                android:layout_height="50dp"
+                android:layout_height="100dp"
                 android:layout_marginTop="8dp"
                 android:background="@drawable/bg_dashboard_card"
+                android:gravity="top|start"
                 android:paddingStart="16dp"
                 android:paddingEnd="16dp"
                 android:textColor="@android:color/white"
-                android:inputType="number"
-                android:hint="2023"
+                android:hint="Key features, condition, notes"
+                android:inputType="textMultiLine"
                 android:textColorHint="#596076"/>
 
-            <!-- Price -->
+            
+
+            <!-- Total capacity -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:text="Price"
+                android:text="Total capacity"
                 android:textColor="@android:color/white"
                 android:textSize="16sp"
                 android:textStyle="bold"/>
 
             <EditText
-                android:id="@+id/priceEdt"
+                android:id="@+id/capacityEdt"
                 android:layout_width="match_parent"
                 android:layout_height="50dp"
                 android:layout_marginTop="8dp"
                 android:background="@drawable/bg_dashboard_card"
                 android:paddingStart="16dp"
                 android:paddingEnd="16dp"
-                android:inputType="numberDecimal"
                 android:textColor="@android:color/white"
-                android:hint="25000"
-                android:textColorHint="#596076"/>
-
-            <!-- Mileage -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="Mileage"
-                android:textColor="@android:color/white"
-                android:textSize="16sp"
-                android:textStyle="bold"/>
-
-            <EditText
-                android:id="@+id/mileageEdt"
-                android:layout_width="match_parent"
-                android:layout_height="50dp"
-                android:layout_marginTop="8dp"
-                android:background="@drawable/bg_dashboard_card"
-                android:paddingStart="16dp"
-                android:paddingEnd="16dp"
+                android:hint="5"
                 android:inputType="number"
-                android:textColor="@android:color/white"
-                android:hint="15000"
                 android:textColorHint="#596076"/>
 
             <!-- Stock quantity -->
@@ -198,6 +178,75 @@
                 android:paddingEnd="16dp"
                 android:textColor="@android:color/white"
                 android:textColorHint="#596076" />
+
+            <!-- Highest speed -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="Highest speed"
+                android:textColor="@android:color/white"
+                android:textSize="16sp"
+                android:textStyle="bold"/>
+
+            <EditText
+                android:id="@+id/speedEdt"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_dashboard_card"
+                android:hint="220"
+                android:inputType="number"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:textColor="@android:color/white"
+                android:textColorHint="#596076" />
+
+            <!-- Engine output -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="Engine output"
+                android:textColor="@android:color/white"
+                android:textSize="16sp"
+                android:textStyle="bold"/>
+
+            <EditText
+                android:id="@+id/engineEdt"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_dashboard_card"
+                android:hint="180"
+                android:inputType="number"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:textColor="@android:color/white"
+                android:textColorHint="#596076" />
+
+            <!-- Price -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="Price"
+                android:textColor="@android:color/white"
+                android:textSize="16sp"
+                android:textStyle="bold"/>
+
+            <EditText
+                android:id="@+id/priceEdt"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_dashboard_card"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:inputType="numberDecimal"
+                android:textColor="@android:color/white"
+                android:hint="25000"
+                android:textColorHint="#596076"/>
 
         </LinearLayout>
     </ScrollView>

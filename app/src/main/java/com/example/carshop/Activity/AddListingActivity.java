@@ -60,12 +60,14 @@ public class AddListingActivity extends BaseActivity {
     private void addListing() {
         String make = binding.makeEdt.getText().toString().trim();
         String model = binding.modelEdt.getText().toString().trim();
-        String yearStr = binding.yearEdt.getText().toString().trim();
-        String priceStr = binding.priceEdt.getText().toString().trim();
-        String mileageStr = binding.mileageEdt.getText().toString().trim();
+        String description = binding.descriptionEdt.getText().toString().trim();
         String stockStr = binding.stockEdt.getText().toString().trim();
+        String capacityStr = binding.capacityEdt.getText().toString().trim();
+        String speedStr = binding.speedEdt.getText().toString().trim();
+        String engineStr = binding.engineEdt.getText().toString().trim();
+        String priceStr = binding.priceEdt.getText().toString().trim();
 
-        if (make.isEmpty() || model.isEmpty() || yearStr.isEmpty() || priceStr.isEmpty() || mileageStr.isEmpty() || stockStr.isEmpty()) {
+        if (make.isEmpty() || model.isEmpty() || description.isEmpty() || stockStr.isEmpty() || capacityStr.isEmpty() || speedStr.isEmpty() || engineStr.isEmpty() || priceStr.isEmpty()) {
             Toast.makeText(this, "Please fill all fields", Toast.LENGTH_SHORT).show();
             return;
         }
@@ -80,22 +82,26 @@ public class AddListingActivity extends BaseActivity {
         car.setId(id);
         car.setTitle(make + " " + model);
         int stock;
+        int capacity;
+        int speed;
+        int engine;
         try {
-            car.setYear(Integer.parseInt(yearStr));
-            car.setPrice(Double.parseDouble(priceStr));
-            car.setMileage(Integer.parseInt(mileageStr));
             stock = Integer.parseInt(stockStr);
+            capacity = Integer.parseInt(capacityStr);
+            speed = Integer.parseInt(speedStr);
+            engine = Integer.parseInt(engineStr);
+            car.setPrice(Double.parseDouble(priceStr));
         } catch (NumberFormatException e) {
-            Toast.makeText(this, "Invalid number format for year, price, mileage, or stock", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Invalid number format for stock, capacity, speed, engine, or price", Toast.LENGTH_SHORT).show();
             return;
         }
 
         // Set default values for optional fields
-        car.setDescription(""); // Can be edited later
+        car.setDescription(description);
         car.setPicUrl(""); // Can be added later
-        car.setTotalCapacity(0); // Can be added later
-        car.setEngineOutput(0); // Can be added later
-        car.setHighestSpeed(0); // Can be added later
+        car.setTotalCapacity(capacity);
+        car.setEngineOutput(engine);
+        car.setHighestSpeed(speed);
         car.setRating(0.0); // Default rating
         car.setStockQuantity(stock);
         car.setTotalSold(0);

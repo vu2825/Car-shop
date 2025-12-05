@@ -77,9 +77,11 @@ public class EditListingActivity extends AppCompatActivity {
         }
 
         // Set other fields
+        binding.descriptionEdt.setText(car.getDescription() == null ? "" : car.getDescription());
+        binding.capacityEdt.setText(String.valueOf(car.getTotalCapacity()));
+        binding.speedEdt.setText(String.valueOf(car.getHighestSpeed()));
+        binding.engineEdt.setText(String.valueOf(car.getEngineOutput()));
         binding.priceEdt.setText(String.valueOf(car.getPrice()));
-        binding.mileageEdt.setText(String.valueOf(car.getMileage()));
-        binding.yearEdt.setText(String.valueOf(car.getYear()));
         binding.stockEdt.setText(String.valueOf(car.getStockQuantity()));
     }
 
@@ -115,13 +117,15 @@ public class EditListingActivity extends AppCompatActivity {
         // Get values from EditTexts
         String make = binding.makeEdt.getText().toString().trim();
         String model = binding.modelEdt.getText().toString().trim();
-        String yearStr = binding.yearEdt.getText().toString().trim();
+        String description = binding.descriptionEdt.getText().toString().trim();
+        String capacityStr = binding.capacityEdt.getText().toString().trim();
+        String speedStr = binding.speedEdt.getText().toString().trim();
+        String engineStr = binding.engineEdt.getText().toString().trim();
         String priceStr = binding.priceEdt.getText().toString().trim();
-        String mileageStr = binding.mileageEdt.getText().toString().trim();
         String stockStr = binding.stockEdt.getText().toString().trim();
 
         // Validate required fields
-        if (make.isEmpty() || model.isEmpty() || priceStr.isEmpty()) {
+        if (make.isEmpty() || model.isEmpty() || description.isEmpty() || capacityStr.isEmpty() || speedStr.isEmpty() || engineStr.isEmpty() || priceStr.isEmpty() || stockStr.isEmpty()) {
             Toast.makeText(this, "Please fill in all required fields", Toast.LENGTH_SHORT).show();
             return;
         }
@@ -130,17 +134,12 @@ public class EditListingActivity extends AppCompatActivity {
         car.setTitle(make + " " + model);
 
         try {
-            double price = Double.parseDouble(priceStr);
-            car.setPrice(price);
-            if (!yearStr.isEmpty()) {
-                car.setYear(Integer.parseInt(yearStr));
-            }
-            if (!mileageStr.isEmpty()) {
-                car.setMileage(Integer.parseInt(mileageStr));
-            }
-            if (!stockStr.isEmpty()) {
-                car.setStockQuantity(Integer.parseInt(stockStr));
-            }
+            car.setDescription(description);
+            car.setTotalCapacity(Integer.parseInt(capacityStr));
+            car.setHighestSpeed(Integer.parseInt(speedStr));
+            car.setEngineOutput(Integer.parseInt(engineStr));
+            car.setPrice(Double.parseDouble(priceStr));
+            car.setStockQuantity(Integer.parseInt(stockStr));
         } catch (NumberFormatException e) {
             Toast.makeText(this, "Invalid number format", Toast.LENGTH_SHORT).show();
             return;

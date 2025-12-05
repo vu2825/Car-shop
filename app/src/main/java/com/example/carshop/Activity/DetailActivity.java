@@ -507,6 +507,8 @@ public class DetailActivity extends BaseActivity {
         if (snap == null) return null;
         OrderDomain order = new OrderDomain();
         order.setId(snap.getKey());
+        order.setFullName(getString(snap, "fullName"));
+        order.setUserEmail(getString(snap, "userEmail"));
         java.util.ArrayList<CartDomain> items = new java.util.ArrayList<>();
         DataSnapshot itemsSnap = snap.child("items");
         for (DataSnapshot child : itemsSnap.getChildren()) {

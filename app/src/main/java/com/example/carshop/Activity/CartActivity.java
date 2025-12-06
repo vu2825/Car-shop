@@ -57,7 +57,7 @@ public class CartActivity extends BaseActivity implements CartManager.OnCartChan
     private ArrayList<CartDomain> cartDomains;
     private CartManager cartManager;
     private FirebaseAuth auth;
-    private static final double DELIVERY_FEE = 10.0;
+    private static final double DELIVERY_FEE = 100000.0;
     private UserProfile currentUserProfile;
     private DatabaseReference userRef;
     private ValueEventListener profileListener;

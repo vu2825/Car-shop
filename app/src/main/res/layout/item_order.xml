@@ -177,6 +177,7 @@
                     android:layout_height="wrap_content"
                     android:text="Write a Review"
                     android:visibility="gone"
+                    android:textColor="#ffc0cb"
                     tools:visibility="visible"
                     />
             </LinearLayout>

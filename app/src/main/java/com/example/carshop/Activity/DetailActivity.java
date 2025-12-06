@@ -476,7 +476,8 @@ public class DetailActivity extends BaseActivity {
     private CarDomain parseCar(DataSnapshot snap) {
         if (snap == null) return null;
         CarDomain car = new CarDomain();
-        car.setId(snap.getKey());
+        String embeddedId = getString(snap, "id");
+        car.setId(embeddedId != null ? embeddedId : snap.getKey());
         car.setTitle(getString(snap, "title"));
         car.setDescription(getString(snap, "description"));
         car.setPicUrl(getString(snap, "picUrl"));
